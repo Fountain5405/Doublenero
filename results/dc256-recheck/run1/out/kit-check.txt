@@ -1,0 +1,17 @@
+dc-measure.patch: OK
+diag.patch: OK
+harness-A-vs-original.diff: OK
+harness-A.patch: OK
+harness-C-vs-original.diff: OK
+harness-C.patch: OK
+mx052-A.patch: OK
+oxide-A.tgz: OK
+oxide-C.tgz: OK
+run-dc.sh: OK
+run-recheck.sh: OK
+stressnet-A.patch: OK
+stressnet-C.patch: OK
+vendor-kit-config.txt: OK
+vendor-kit.tgz: OK
+vendor-sn-config.txt: OK
+vendor-sn.tgz: OK

@@ -1,0 +1,38 @@
+DC_INFO   leg=256 rustc=rustc_1.99.1_(58cf8f9c3_2026-10-13) profile=release commit=676a83a1cdcc cores=6 protocol=short cell=A-stressnet debug_assertions=false opt_level=3
+DC_ROWS   leg=256 inputs=1 layers=8 c1_muls=253 c2_muls=128 c1_padded=256 c2_padded=128 c1_commitments=19 c2_commitments=20
+DC_SIZE   leg=256 part=fcmp inputs=1 layers=8 bytes=6848 formula_bytes=6848 elements=212
+DC_PROVE  leg=256 part=fcmp inputs=1 layers=8 runs=3 blinds_median_ms=3853.887 median_ms=690.685 min_ms=690.273 max_ms=692.314
+DC_VERIFY leg=256 part=fcmp inputs=1 layers=8 batch=1 threads=1 runs=9 median_ms=22.716 min_ms=22.706 max_ms=22.750 per_proof_ms=22.716
+DC_VERIFY leg=256 part=fcmp inputs=1 layers=8 batch=64 threads=1 runs=3 median_ms=498.291 min_ms=498.259 max_ms=499.241 per_proof_ms=7.786
+DC_TAMPER leg=256 part=fcmp inputs=1 layers=8 case=byte_first rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=1 layers=8 case=byte_middle rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=1 layers=8 case=byte_last rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=1 layers=8 case=wrong_root rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=1 layers=8 case=batch_one_bad rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=1 layers=8 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=256 inputs=1 layers=8 phase=setup ms=1104.635
+DC_PHASE  leg=256 inputs=1 layers=8 phase=blinds ms=11577.592
+DC_PHASE  leg=256 inputs=1 layers=8 phase=prove ms=2073.272
+DC_PHASE  leg=256 inputs=1 layers=8 phase=verify ms=1700.376
+DC_PHASE  leg=256 inputs=1 layers=8 phase=tamper ms=185.597
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove_tapes ms=10.607
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove_commit ms=1017.271
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove_circuit ms=8.877
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove_c1 ms=493.121
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove_c2 ms=238.496
+DC_ROWS   leg=256 inputs=2 layers=8 c1_muls=506 c2_muls=256 c1_padded=512 c2_padded=256 c1_commitments=23 c2_commitments=23
+DC_SIZE   leg=256 part=fcmp inputs=2 layers=8 bytes=7872 formula_bytes=7872 elements=244
+DC_PROVE  leg=256 part=fcmp inputs=2 layers=8 runs=3 blinds_median_ms=7710.076 median_ms=1768.982 min_ms=1767.916 max_ms=1769.122
+DC_VERIFY leg=256 part=fcmp inputs=2 layers=8 batch=1 threads=1 runs=9 median_ms=36.705 min_ms=36.669 max_ms=36.742 per_proof_ms=36.705
+DC_VERIFY leg=256 part=fcmp inputs=2 layers=8 batch=64 threads=1 runs=3 median_ms=737.785 min_ms=737.752 max_ms=738.674 per_proof_ms=11.528
+DC_TAMPER leg=256 part=fcmp inputs=2 layers=8 case=byte_first rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=2 layers=8 case=byte_middle rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=2 layers=8 case=byte_last rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=2 layers=8 case=wrong_root rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=2 layers=8 case=batch_one_bad rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=2 layers=8 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=256 inputs=2 layers=8 phase=setup ms=1.098
+DC_PHASE  leg=256 inputs=2 layers=8 phase=blinds ms=23131.979
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove ms=5306.020
+DC_PHASE  leg=256 inputs=2 layers=8 phase=verify ms=2544.699
+DC_PHASE  leg=256 inputs=2 layers=8 phase=tamper ms=351.130

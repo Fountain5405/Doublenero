@@ -1,0 +1,78 @@
+warning: variant `InconsistentWitness` is never constructed
+   --> crypto/generalized-bulletproofs/src/inner_product.rs:101:3
+    |
+ 93 | pub(crate) enum IpProveError {
+    |                 ------------ variant in this enum
+...
+101 |   InconsistentWitness,
+    |   ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `IpProveError` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `generalized-bulletproofs` (lib) generated 1 warning
+warning: value assigned to `mark` is never read
+   --> crypto/fcmps/src/lib.rs:795:7
+    |
+795 |       mark = std::time::Instant::now();
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `full-chain-membership-proofs` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.04s
+     Running unittests src/lib.rs (target/release/deps/full_chain_membership_proofs-a51d65fdec027c81)
+
+running 1 test
+test dc_measure::dc_rows_1_input ... Output blinds took 7321ms to calculate
+0 C1 branch blinds and 0 C2 branch blinds took 0ms to calculate
+DC_ROWS   leg=383 inputs=1 layers=1 c1_muls=97 c2_muls=0 c1_padded=256 c2_padded=128 c1_commitments=15 c2_commitments=0 c1_formula=97 c2_formula=0
+Output blinds took 7355ms to calculate
+1 C1 branch blinds and 0 C2 branch blinds took 1482ms to calculate
+DC_ROWS   leg=383 inputs=1 layers=2 c1_muls=97 c2_muls=32 c1_padded=256 c2_padded=128 c1_commitments=15 c2_commitments=7 c1_formula=97 c2_formula=32
+Output blinds took 7396ms to calculate
+1 C1 branch blinds and 1 C2 branch blinds took 2960ms to calculate
+DC_ROWS   leg=383 inputs=1 layers=3 c1_muls=149 c2_muls=32 c1_padded=256 c2_padded=128 c1_commitments=19 c2_commitments=7 c1_formula=149 c2_formula=32
+Output blinds took 7384ms to calculate
+2 C1 branch blinds and 1 C2 branch blinds took 4449ms to calculate
+DC_ROWS   leg=383 inputs=1 layers=4 c1_muls=149 c2_muls=64 c1_padded=256 c2_padded=128 c1_commitments=19 c2_commitments=14 c1_formula=149 c2_formula=64
+Output blinds took 7392ms to calculate
+2 C1 branch blinds and 2 C2 branch blinds took 5927ms to calculate
+DC_ROWS   leg=383 inputs=1 layers=5 c1_muls=201 c2_muls=64 c1_padded=256 c2_padded=128 c1_commitments=23 c2_commitments=14 c1_formula=201 c2_formula=64
+Output blinds took 7402ms to calculate
+3 C1 branch blinds and 2 C2 branch blinds took 7420ms to calculate
+DC_ROWS   leg=383 inputs=1 layers=6 c1_muls=201 c2_muls=96 c1_padded=256 c2_padded=128 c1_commitments=23 c2_commitments=21 c1_formula=201 c2_formula=96
+Output blinds took 7399ms to calculate
+3 C1 branch blinds and 3 C2 branch blinds took 8908ms to calculate
+DC_ROWS   leg=383 inputs=1 layers=7 c1_muls=253 c2_muls=96 c1_padded=256 c2_padded=128 c1_commitments=27 c2_commitments=21 c1_formula=253 c2_formula=96
+Output blinds took 7405ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 10384ms to calculate
+DC_ROWS   leg=383 inputs=1 layers=8 c1_muls=253 c2_muls=128 c1_padded=256 c2_padded=128 c1_commitments=27 c2_commitments=28 c1_formula=253 c2_formula=128
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 458.31s
+
+	Command being timed: "nice -n 10 cargo test --release --offline --locked -j 8 -p full-chain-membership-proofs dc_measure::dc_rows_1_input -- --exact --ignored --nocapture --test-threads=1"
+	User time (seconds): 458.30
+	System time (seconds): 0.03
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 7:38.36
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 40412
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 11462
+	Voluntary context switches: 99
+	Involuntary context switches: 1135
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 168
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

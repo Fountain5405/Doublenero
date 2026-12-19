@@ -1,0 +1,20 @@
+patching file crypto/fcmps/src/dc_measure.rs
+patching file crypto/fcmps/src/lib.rs
+Hunk #1 succeeded at 50 (offset -2 lines).
+Hunk #2 succeeded at 62 (offset -2 lines).
+Hunk #3 succeeded at 607 (offset -2 lines).
+Hunk #4 succeeded at 635 (offset -2 lines).
+Hunk #5 succeeded at 674 (offset -2 lines).
+Hunk #6 succeeded at 756 (offset -2 lines).
+Hunk #7 succeeded at 777 (offset -2 lines).
+Hunk #8 succeeded at 791 (offset -2 lines).
+patching file crypto/fcmps/src/tests.rs
+Hunk #5 succeeded at 460 (offset -4 lines).
+patching file monero-oxide/ringct/bulletproofs/src/tests/dc_measure.rs
+patching file monero-oxide/ringct/bulletproofs/src/tests/mod.rs
+patching file monero-oxide/ringct/fcmp++/src/tests/dc_measure.rs
+patching file monero-oxide/ringct/fcmp++/src/tests/mod.rs
+patch dc-measure.patch exit 0
+patching file Cargo.lock
+patching file Cargo.toml
+patch stressnet-C.patch exit 0

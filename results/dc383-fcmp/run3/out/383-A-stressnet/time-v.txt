@@ -1,0 +1,23 @@
+	Command being timed: "timeout 3600 bash <home>/work/musings/dc383-run3/kit/run-dc383.sh <home>/work/musings/dc383-run3/work/out/383-A-stressnet/dc-lines.txt "
+	User time (seconds): 1044.29
+	System time (seconds): 3.91
+	Percent of CPU this job got: 114%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 15:16.20
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 428988
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 90
+	Minor (reclaiming a frame) page faults: 1350075
+	Voluntary context switches: 8893
+	Involuntary context switches: 4043
+	Swaps: 0
+	File system inputs: 56
+	File system outputs: 285336
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

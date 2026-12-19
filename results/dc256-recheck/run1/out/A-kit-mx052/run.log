@@ -1,0 +1,40 @@
+warning: variant `InconsistentWitness` is never constructed
+   --> crypto/generalized-bulletproofs/src/inner_product.rs:101:3
+    |
+ 93 | pub(crate) enum IpProveError {
+    |                 ------------ variant in this enum
+...
+101 |   InconsistentWitness,
+    |   ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `IpProveError` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `generalized-bulletproofs` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.04s
+     Running unittests src/lib.rs (target/release/deps/full_chain_membership_proofs-dcd6a925d462106f)
+
+running 1 test
+test diag::dc_diag ... DC_DIAG_INFO multiexp=0.5.2 debug_assertions=false cell=A-kit-mx052
+DC_DIAG curve=selene pairs=257 method=multiexp runs=5 median_ms=13.676 min_ms=13.637 max_ms=13.912 multiexp_ver=0.5.2
+DC_DIAG curve=selene pairs=257 method=multiexp_vartime runs=5 median_ms=5.536 min_ms=5.524 max_ms=5.541 multiexp_ver=0.5.2
+DC_DIAG curve=selene pairs=257 method=separate runs=5 median_ms=25.152 min_ms=25.143 max_ms=25.167 multiexp_ver=0.5.2
+DC_DIAG curve=selene pairs=129 method=multiexp runs=5 median_ms=7.935 min_ms=7.928 max_ms=7.958 multiexp_ver=0.5.2
+DC_DIAG curve=selene pairs=129 method=multiexp_vartime runs=5 median_ms=3.302 min_ms=3.298 max_ms=3.311 multiexp_ver=0.5.2
+DC_DIAG curve=selene pairs=129 method=separate runs=5 median_ms=12.675 min_ms=12.647 max_ms=12.679 multiexp_ver=0.5.2
+DC_DIAG curve=selene pairs=33 method=multiexp runs=5 median_ms=1.445 min_ms=1.443 max_ms=1.471 multiexp_ver=0.5.2
+DC_DIAG curve=selene pairs=33 method=multiexp_vartime runs=5 median_ms=1.124 min_ms=1.124 max_ms=1.128 multiexp_ver=0.5.2
+DC_DIAG curve=selene pairs=33 method=separate runs=5 median_ms=3.242 min_ms=3.238 max_ms=3.310 multiexp_ver=0.5.2
+DC_DIAG curve=helios pairs=257 method=multiexp runs=5 median_ms=17.602 min_ms=17.537 max_ms=17.627 multiexp_ver=0.5.2
+DC_DIAG curve=helios pairs=257 method=multiexp_vartime runs=5 median_ms=6.971 min_ms=6.959 max_ms=6.980 multiexp_ver=0.5.2
+DC_DIAG curve=helios pairs=257 method=separate runs=5 median_ms=31.312 min_ms=31.264 max_ms=31.330 multiexp_ver=0.5.2
+DC_DIAG curve=helios pairs=129 method=multiexp runs=5 median_ms=10.179 min_ms=10.175 max_ms=10.185 multiexp_ver=0.5.2
+DC_DIAG curve=helios pairs=129 method=multiexp_vartime runs=5 median_ms=4.175 min_ms=4.164 max_ms=4.186 multiexp_ver=0.5.2
+DC_DIAG curve=helios pairs=129 method=separate runs=5 median_ms=15.708 min_ms=15.702 max_ms=15.718 multiexp_ver=0.5.2
+DC_DIAG curve=helios pairs=33 method=multiexp runs=5 median_ms=1.833 min_ms=1.832 max_ms=1.840 multiexp_ver=0.5.2
+DC_DIAG curve=helios pairs=33 method=multiexp_vartime runs=5 median_ms=1.422 min_ms=1.420 max_ms=1.427 multiexp_ver=0.5.2
+DC_DIAG curve=helios pairs=33 method=separate runs=5 median_ms=4.024 min_ms=4.011 max_ms=4.026 multiexp_ver=0.5.2
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.86s
+

@@ -1,0 +1,11 @@
+patching file crypto/fcmps/src/dc_measure.rs
+patching file crypto/fcmps/src/lib.rs
+patching file crypto/fcmps/src/tests.rs
+patching file monero-oxide/ringct/bulletproofs/src/tests/dc_measure.rs
+patching file monero-oxide/ringct/bulletproofs/src/tests/mod.rs
+patching file monero-oxide/ringct/fcmp++/src/tests/dc_measure.rs
+patching file monero-oxide/ringct/fcmp++/src/tests/mod.rs
+patch dc-measure.patch exit 0
+patching file Cargo.lock
+patching file Cargo.toml
+patch stressnet-A.patch exit 0

@@ -1,0 +1,6 @@
+patching file crypto/fcmps/src/dc_measure.rs
+patching file crypto/fcmps/src/lib.rs
+patching file crypto/fcmps/src/tests.rs
+patch harness-A.patch exit 0
+patching file Cargo.lock
+patch mx052-A.patch exit 0

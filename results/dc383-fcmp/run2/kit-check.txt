@@ -1,0 +1,6 @@
+monero-oxide-676a83a1cdcc.tgz: OK
+helioselene383-as-tested.patch: OK
+port.patch: OK
+dc383-measure.patch: OK
+run-dc383.sh: OK
+run-on-timing-machine.sh: OK

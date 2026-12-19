@@ -1,0 +1,4 @@
+Files in which home-folder paths were replaced by <home> (tools/stage_lab.py):
+build.log  (7 replacements)
+time-v.txt  (2 replacements)
+kit-check.txt  (1 script name that contained a machine name replaced by run-on-timing-machine.sh, by hand)

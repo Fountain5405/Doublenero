@@ -1,0 +1,179 @@
+
+running 2 tests
+test tests::prove_benchmark ... Output blinds took 2058ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2321ms to calculate
+Output blinds took 2060ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2304ms to calculate
+Output blinds took 2062ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2306ms to calculate
+Output blinds took 2065ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2347ms to calculate
+Output blinds took 3265ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2761ms to calculate
+Output blinds took 2054ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2300ms to calculate
+Output blinds took 2088ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2360ms to calculate
+Output blinds took 2149ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2393ms to calculate
+Output blinds took 2142ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2393ms to calculate
+Output blinds took 2192ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2391ms to calculate
+Sequentially proving for 10 1-input FCMPs with a set size of 218889236736 took an average of 16800ms each
+Output blinds took 2134ms to calculate
+Output blinds took 2134ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4773ms to calculate
+Output blinds took 2130ms to calculate
+Output blinds took 2133ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4767ms to calculate
+Output blinds took 2132ms to calculate
+Output blinds took 2133ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4765ms to calculate
+Output blinds took 2127ms to calculate
+Output blinds took 2126ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4760ms to calculate
+Output blinds took 2104ms to calculate
+Output blinds took 2105ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4707ms to calculate
+Output blinds took 2104ms to calculate
+Output blinds took 2104ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4705ms to calculate
+Output blinds took 2086ms to calculate
+Output blinds took 2089ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4662ms to calculate
+Output blinds took 2086ms to calculate
+Output blinds took 2083ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4658ms to calculate
+Output blinds took 2084ms to calculate
+Output blinds took 2084ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4661ms to calculate
+Output blinds took 2085ms to calculate
+Output blinds took 2085ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4663ms to calculate
+Sequentially proving for 10 2-input FCMPs with a set size of 218889236736 took an average of 52999ms each
+Output blinds took 2083ms to calculate
+Output blinds took 2083ms to calculate
+Output blinds took 2083ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6993ms to calculate
+Output blinds took 2083ms to calculate
+Output blinds took 2083ms to calculate
+Output blinds took 2082ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6990ms to calculate
+Output blinds took 2083ms to calculate
+Output blinds took 2083ms to calculate
+Output blinds took 2083ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 7053ms to calculate
+Output blinds took 2102ms to calculate
+Output blinds took 2100ms to calculate
+Output blinds took 2094ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6979ms to calculate
+Output blinds took 2090ms to calculate
+Output blinds took 2090ms to calculate
+Output blinds took 2091ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 7035ms to calculate
+Output blinds took 2101ms to calculate
+Output blinds took 2104ms to calculate
+Output blinds took 2102ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 7066ms to calculate
+Output blinds took 2088ms to calculate
+Output blinds took 2101ms to calculate
+Output blinds took 2123ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6999ms to calculate
+Output blinds took 2084ms to calculate
+Output blinds took 2084ms to calculate
+Output blinds took 2083ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6990ms to calculate
+Output blinds took 2085ms to calculate
+Output blinds took 2086ms to calculate
+Output blinds took 2085ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6999ms to calculate
+Output blinds took 2086ms to calculate
+Output blinds took 2081ms to calculate
+Output blinds took 2085ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6997ms to calculate
+Sequentially proving for 10 3-input FCMPs with a set size of 218889236736 took an average of 98344ms each
+Output blinds took 2085ms to calculate
+Output blinds took 2086ms to calculate
+Output blinds took 2082ms to calculate
+Output blinds took 2086ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 9333ms to calculate
+Output blinds took 2069ms to calculate
+Output blinds took 2068ms to calculate
+Output blinds took 2068ms to calculate
+Output blinds took 2066ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 9267ms to calculate
+Output blinds took 2071ms to calculate
+Output blinds took 2069ms to calculate
+Output blinds took 2067ms to calculate
+Output blinds took 2070ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 9254ms to calculate
+Output blinds took 2090ms to calculate
+Output blinds took 2086ms to calculate
+Output blinds took 2083ms to calculate
+Output blinds took 2084ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 9328ms to calculate
+Output blinds took 2067ms to calculate
+Output blinds took 2060ms to calculate
+Output blinds took 2063ms to calculate
+Output blinds took 2060ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 9224ms to calculate
+Output blinds took 2061ms to calculate
+Output blinds took 2060ms to calculate
+Output blinds took 2061ms to calculate
+Output blinds took 2060ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 9223ms to calculate
+Output blinds took 2061ms to calculate
+Output blinds took 2060ms to calculate
+Output blinds took 2058ms to calculate
+Output blinds took 2061ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 9222ms to calculate
+Output blinds took 2059ms to calculate
+Output blinds took 2059ms to calculate
+Output blinds took 2059ms to calculate
+Output blinds took 2060ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 9214ms to calculate
+Output blinds took 2060ms to calculate
+Output blinds took 2061ms to calculate
+Output blinds took 2060ms to calculate
+Output blinds took 2061ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 9222ms to calculate
+Output blinds took 2062ms to calculate
+Output blinds took 2063ms to calculate
+Output blinds took 2061ms to calculate
+Output blinds took 2064ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 9239ms to calculate
+Sequentially proving for 10 4-input FCMPs with a set size of 218889236736 took an average of 126656ms each
+ok
+test tests::verify_benchmark ... Output blinds took 2061ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2309ms to calculate
+Median time to verify 1 proof(s) was 25ms (n=100)
+Median time to verify 10 proof(s) was 104ms (n=100)
+Median time to verify 100 proof(s) was 881ms (n=100)
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 3075.86s
+
+	Command being timed: "../../../../upstream-bench-bin --exact tests::verify_benchmark tests::prove_benchmark --nocapture --test-threads=1"
+	User time (seconds): 3075.36
+	System time (seconds): 0.34
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 51:15.86
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 16636
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 97669
+	Voluntary context switches: 4
+	Involuntary context switches: 5878
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 688
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

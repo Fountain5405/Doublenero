@@ -1,0 +1,14 @@
+Files in which home-folder paths were replaced by <home> (tools/stage_lab.py):
+out/C-stressnet/build.log  (6 replacements)
+out/C-stressnet-study/build.log  (13 replacements)
+out/C-stressnet-study/run.log  (21 replacements)
+out/C-stressnet-study/time-v.txt  (2 replacements)
+out/C-kit/build.log  (6 replacements)
+out/A-kit-mx051/build.log  (6 replacements)
+out/A-stressnet/build.log  (6 replacements)
+out/A-stressnet-study/build.log  (13 replacements)
+out/A-stressnet-study/run.log  (21 replacements)
+out/A-stressnet-study/time-v.txt  (2 replacements)
+out/A-kit-mx052/build.log  (6 replacements)
+
+Edited by hand: box-info.txt (the machine name on line 1 replaced by "the timing machine").

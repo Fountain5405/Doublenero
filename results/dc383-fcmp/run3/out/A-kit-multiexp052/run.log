@@ -1,0 +1,84 @@
+warning: variant `InconsistentWitness` is never constructed
+   --> crypto/generalized-bulletproofs/src/inner_product.rs:101:3
+    |
+ 93 | pub(crate) enum IpProveError {
+    |                 ------------ variant in this enum
+...
+101 |   InconsistentWitness,
+    |   ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `IpProveError` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `generalized-bulletproofs` (lib) generated 1 warning
+warning: value assigned to `mark` is never read
+   --> crypto/fcmps/src/lib.rs:799:7
+    |
+799 |       mark = std::time::Instant::now();
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `full-chain-membership-proofs` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.04s
+     Running unittests src/lib.rs (target/release/deps/full_chain_membership_proofs-dcd6a925d462106f)
+
+running 1 test
+test dc_measure::dc_fcmp ... DC_INFO   leg=256 rustc=rustc_1.99.1_(58cf8f9c3_2026-10-13) profile=release commit=676a83a1cdcc cores=6 protocol=short cell=A-kit-multiexp052 debug_assertions=false opt_level=3
+Output blinds took 2060ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2268ms to calculate
+Output blinds took 2061ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2250ms to calculate
+Output blinds took 2061ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2256ms to calculate
+DC_ROWS   leg=256 inputs=1 layers=8 c1_muls=253 c2_muls=128 c1_padded=256 c2_padded=128 c1_commitments=19 c2_commitments=20
+DC_SIZE   leg=256 part=fcmp inputs=1 layers=8 bytes=6848 formula_bytes=6848 elements=212
+DC_PROVE  leg=256 part=fcmp inputs=1 layers=8 runs=3 blinds_median_ms=4318.313 median_ms=811.907 min_ms=811.165 max_ms=817.431
+DC_VERIFY leg=256 part=fcmp inputs=1 layers=8 batch=1 threads=1 runs=9 median_ms=26.303 min_ms=26.294 max_ms=26.449 per_proof_ms=26.303
+DC_VERIFY leg=256 part=fcmp inputs=1 layers=8 batch=64 threads=1 runs=3 median_ms=577.076 min_ms=576.650 max_ms=577.668 per_proof_ms=9.017
+DC_TAMPER leg=256 part=fcmp inputs=1 layers=8 case=byte_first rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=1 layers=8 case=byte_middle rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=1 layers=8 case=byte_last rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=1 layers=8 case=wrong_root rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=1 layers=8 case=batch_one_bad rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=1 layers=8 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=256 inputs=1 layers=8 phase=setup ms=1269.734
+DC_PHASE  leg=256 inputs=1 layers=8 phase=blinds ms=12960.194
+DC_PHASE  leg=256 inputs=1 layers=8 phase=prove ms=2440.503
+DC_PHASE  leg=256 inputs=1 layers=8 phase=verify ms=1968.350
+DC_PHASE  leg=256 inputs=1 layers=8 phase=tamper ms=128.123
+Output blinds took 2066ms to calculate
+Output blinds took 2063ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4501ms to calculate
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove_tapes ms=13.501
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove_commit ms=1139.931
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove_circuit ms=9.806
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove_c1 ms=530.113
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove_c2 ms=340.409
+Output blinds took 2063ms to calculate
+Output blinds took 2065ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4503ms to calculate
+Output blinds took 2063ms to calculate
+Output blinds took 2063ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4503ms to calculate
+DC_ROWS   leg=256 inputs=2 layers=8 c1_muls=506 c2_muls=256 c1_padded=512 c2_padded=256 c1_commitments=23 c2_commitments=23
+DC_SIZE   leg=256 part=fcmp inputs=2 layers=8 bytes=7872 formula_bytes=7872 elements=244
+DC_PROVE  leg=256 part=fcmp inputs=2 layers=8 runs=3 blinds_median_ms=8632.258 median_ms=2033.899 min_ms=2030.484 max_ms=2034.706
+DC_VERIFY leg=256 part=fcmp inputs=2 layers=8 batch=1 threads=1 runs=9 median_ms=42.201 min_ms=42.166 max_ms=42.343 per_proof_ms=42.201
+DC_VERIFY leg=256 part=fcmp inputs=2 layers=8 batch=64 threads=1 runs=3 median_ms=846.889 min_ms=846.254 max_ms=847.219 per_proof_ms=13.233
+DC_TAMPER leg=256 part=fcmp inputs=2 layers=8 case=byte_first rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=2 layers=8 case=byte_middle rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=2 layers=8 case=byte_last rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=2 layers=8 case=wrong_root rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=2 layers=8 case=batch_one_bad rejected=true
+DC_TAMPER leg=256 part=fcmp inputs=2 layers=8 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=256 inputs=2 layers=8 phase=setup ms=1.408
+DC_PHASE  leg=256 inputs=2 layers=8 phase=blinds ms=25896.889
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove ms=6099.089
+DC_PHASE  leg=256 inputs=2 layers=8 phase=verify ms=2920.367
+DC_PHASE  leg=256 inputs=2 layers=8 phase=tamper ms=402.247
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 54.10s
+

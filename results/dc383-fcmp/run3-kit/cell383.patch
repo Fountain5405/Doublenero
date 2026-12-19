@@ -1,0 +1,14 @@
+diff --git a/crypto/fcmps/src/dc_measure.rs b/crypto/fcmps/src/dc_measure.rs
+index f8a1839..750a083 100644
+--- a/crypto/fcmps/src/dc_measure.rs
++++ b/crypto/fcmps/src/dc_measure.rs
+@@ -202,7 +202,8 @@ fn dc_fcmp() {
+     .unwrap_or_else(|_| "unknown".to_string());
+   eprintln!(
+     "DC_INFO   leg={LEG} rustc={rustc} profile=release commit=676a83a1cdcc cores={cores} \
+-     protocol={PROTOCOL} debug_assertions={} opt_level={}",
++     protocol={PROTOCOL} cell={} debug_assertions={} opt_level={}",
++    std::env::var("DC_CELL").unwrap_or_else(|_| "unset".to_string()),
+     cfg!(debug_assertions),
+     opt_level()
+   );

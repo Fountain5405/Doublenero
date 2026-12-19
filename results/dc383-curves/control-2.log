@@ -1,0 +1,110 @@
+   Compiling helioselene383 v0.1.0 ($HOME/musings-jobs/dc383-curves/src/mo/monero-oxide/crypto/helioselene383)
+warning: unused import: `Field`
+  --> crypto/helioselene383/tests/field.rs:11:10
+   |
+11 | use ff::{Field, FromUniformBytes, PrimeField};
+   |          ^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: missing documentation for the crate
+   --> crypto/helioselene383/tests/field.rs:7:1
+    |
+  7 | / #[path = "common/vectors.rs"]
+  8 | | mod vectors;
+  9 | | use vectors::*;
+...   |
+210 | |   assert!(Option::<FieldQ>::from(FieldQ::from_repr(repr_from_le::<FieldQ>(&p_le))).is_none());
+211 | | }
+    | |_^
+    |
+    = note: requested on the command line with `-W missing-docs`
+
+warning: missing documentation for the crate
+   --> crypto/helioselene383/tests/point.rs:8:1
+    |
+  8 | / #[path = "common/vectors.rs"]
+  9 | | mod vectors;
+ 10 | | use vectors::*;
+...   |
+238 | |   assert!(same::<<Selene383Point as DivisorCurve>::FieldElement, FieldQ>());
+239 | | }
+    | |_^
+    |
+    = note: requested on the command line with `-W missing-docs`
+
+warning: `helioselene383` (test "point") generated 1 warning
+warning: `helioselene383` (test "field") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1.89s
+     Running unittests src/lib.rs (target/release/deps/helioselene383-7c25aa9d5005c047)
+
+running 9 tests
+test point::helios::generator_helios ... ok
+test point::helios::zero_x_is_invalid ... ok
+test point::selene::generator_selene ... ok
+test point::selene::zero_x_is_invalid ... ok
+test point::random ... ok
+test field::field_q::test_field ... ok
+test field::field_p::test_field ... ok
+test point::selene::test_selene ... ok
+test point::helios::test_helios ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/field.rs (target/release/deps/field-1e22415f87b328e3)
+
+running 11 tests
+test field_p_binary ... FAILED
+test field_p_noncanonical ... ok
+test field_p_constants ... ok
+test field_q_noncanonical ... ok
+test field_q_constants ... ok
+test fields_are_distinct ... ok
+test field_p_wide ... ok
+test field_q_wide ... ok
+test field_q_binary ... ok
+test field_q_unary ... ok
+test field_p_unary ... ok
+
+failures:
+
+---- field_p_binary stdout ----
+
+thread 'field_p_binary' (2493662) panicked at crypto/helioselene383/tests/field.rs:35:5:
+assertion `left == right` failed
+  left: FieldP(Residue { montgomery_form: Uint(0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> })
+ right: FieldP(Residue { montgomery_form: Uint(0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000176), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    field_p_binary
+
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p helioselene383 --test field`
+     Running tests/point.rs (target/release/deps/point-53cfcc542281f7cf)
+
+running 11 tests
+test helios383_generator ... ok
+test selene383_generator ... ok
+test the_two_curves_form_a_cycle ... ok
+test helios383_order ... ok
+test selene383_order ... ok
+test selene383_add ... ok
+test helios383_add ... ok
+test selene383_encoding ... ok
+test helios383_encoding ... ok
+test selene383_mul ... ok
+test helios383_mul ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests helioselene383
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 1 target failed:
+    `-p helioselene383 --test field`

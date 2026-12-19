@@ -1,0 +1,896 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index a07f7d1..31c0c75 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -457,6 +457,7 @@ dependencies = [
+  "generalized-bulletproofs-ec-gadgets",
+  "generic-array 1.3.5",
+  "helioselene",
++ "helioselene383",
+  "multiexp",
+  "rand_core",
+  "std-shims",
+diff --git a/crypto/fcmps/Cargo.toml b/crypto/fcmps/Cargo.toml
+index 2add937..195305a 100644
+--- a/crypto/fcmps/Cargo.toml
++++ b/crypto/fcmps/Cargo.toml
+@@ -47,6 +47,7 @@ ciphersuite = { version = "0.4" }
+ 
+ dalek-ff-group = "0.5"
+ helioselene = { path = "../helioselene" }
++helioselene383 = { path = "../helioselene383" }
+ 
+ ec-divisors = { path = "../divisors", features = ["ed25519"] }
+ generalized-bulletproofs = { path = "../generalized-bulletproofs", features = ["tests"] }
+diff --git a/crypto/fcmps/src/lib.rs b/crypto/fcmps/src/lib.rs
+index b05ad08..fd44fc0 100644
+--- a/crypto/fcmps/src/lib.rs
++++ b/crypto/fcmps/src/lib.rs
+@@ -198,7 +198,7 @@ impl From<AcVerifyError> for FcmpError {
+ pub struct Fcmp<C> {
+   _curves: PhantomData<C>,
+   proof: Vec<u8>,
+-  root_blind_pok: [u8; 64],
++  root_blind_pok: [u8; 96],
+ }
+ impl<C> Zeroize for Fcmp<C> {
+   fn zeroize(&mut self) {
+@@ -246,7 +246,7 @@ where
+ {
+   /// The proof size for a FCMP proving for so many inputs in a tree with so many layers.
+   ///
+-  /// This assumes points and scalars are each encoded as 32 bytes for all relevant curves.
++  /// This assumes points and scalars are each encoded as 48 bytes for all relevant curves.
+   pub fn proof_size(inputs: usize, layers: usize) -> usize {
+     let mut proof_elements = 16; // AI, AO, AS, tau_x, u, t_caret, a, b for each BP
+ 
+@@ -274,11 +274,11 @@ where
+     let c1_branches = (inputs * (layers / 2)) + c1_root;
+     let c2_branches = (inputs * ((layers / 2) - c2_root)) + c2_root;
+ 
+-    const WORDS_PER_DLOG: usize = 2;
+-    const WORDS_PER_DIVISOR: usize = 2;
++    const WORDS_PER_DLOG: usize = 3;
++    const WORDS_PER_DIVISOR: usize = 3;
+     const WORDS_PER_CLAIMED_POINT: usize = WORDS_PER_DLOG + WORDS_PER_DIVISOR;
+ 
+-    let c1_words = (inputs * (WORDS_PER_DIVISOR + (4 * WORDS_PER_CLAIMED_POINT))) +
++    let c1_words = (inputs * (1 + WORDS_PER_DIVISOR + (4 * WORDS_PER_CLAIMED_POINT))) +
+       ((inputs * ((layers - 1) / 2)) * WORDS_PER_CLAIMED_POINT);
+     let c2_words = (inputs * (layers / 2)) * WORDS_PER_CLAIMED_POINT;
+ 
+@@ -300,8 +300,8 @@ where
+       proof_elements += c2_commitments + t_commitments;
+     }
+ 
+-    // This assumes 32 bytes per proof element, then 64 bytes for the PoK
+-    (32 * proof_elements) + 64
++    // This assumes 48 bytes per proof element, then 96 bytes for the PoK
++    (48 * proof_elements) + 96
+   }
+ 
+   fn transcript(
+@@ -530,11 +530,7 @@ where
+     rng: &mut R,
+     params: &FcmpParams<C>,
+     branches: BranchesWithBlinds<C>,
+-  ) -> Result<Self, FcmpError>
+-  where
+-    <C::C1 as Ciphersuite>::G: GroupEncoding<Repr = [u8; 32]>,
+-    <C::C2 as Ciphersuite>::G: GroupEncoding<Repr = [u8; 32]>,
+-  {
++  ) -> Result<Self, FcmpError> {
+     let tree: TreeRoot<C::C1, C::C2> = match &branches.root {
+       RootBranch::Leaves(leaves) => {
+         let mut items = Vec::with_capacity(leaves.len());
+@@ -623,16 +619,16 @@ where
+     let mut root_blind_r_C2 = None;
+     let mut root_blind_C1 = None;
+     let mut root_blind_C2 = None;
+-    let root_blind_R: [u8; 32];
++    let mut root_blind_R = [0; 48];
+     if matches!(tree, TreeRoot::C1(_)) {
+       root_blind_C1 = Some(pvc_blinds_1[branches.branches_1_blinds.len()]);
+       let root_blind_r = Zeroizing::new(<C::C1 as Ciphersuite>::F::random(&mut *rng));
+-      root_blind_R = (params.curve_1_generators.h() * *root_blind_r).to_bytes();
++      root_blind_R.copy_from_slice((params.curve_1_generators.h() * *root_blind_r).to_bytes().as_ref());
+       root_blind_r_C1 = Some(root_blind_r);
+     } else {
+       root_blind_C2 = Some(pvc_blinds_2[branches.branches_2_blinds.len()]);
+       let root_blind_r = Zeroizing::new(<C::C2 as Ciphersuite>::F::random(&mut *rng));
+-      root_blind_R = (params.curve_2_generators.h() * *root_blind_r).to_bytes();
++      root_blind_R.copy_from_slice((params.curve_2_generators.h() * *root_blind_r).to_bytes().as_ref());
+       root_blind_r_C2 = Some(root_blind_r);
+     }
+ 
+@@ -644,17 +640,17 @@ where
+     let commitments_1 = transcript.write_commitments(commitments_1, vec![]);
+     let commitments_2 = transcript.write_commitments(commitments_2, vec![]);
+ 
+-    let mut root_blind_pok = [0; 64];
++    let mut root_blind_pok = [0; 96];
+     if matches!(tree, TreeRoot::C1(_)) {
+       let s =
+         *root_blind_r_C1.unwrap() + (transcript.challenge::<C::C1>() * root_blind_C1.unwrap());
+-      root_blind_pok[.. 32].copy_from_slice(&root_blind_R);
+-      root_blind_pok[32 ..].copy_from_slice(s.to_repr().as_ref());
++      root_blind_pok[.. 48].copy_from_slice(&root_blind_R);
++      root_blind_pok[48 ..].copy_from_slice(s.to_repr().as_ref());
+     } else {
+       let s =
+         *root_blind_r_C2.unwrap() + (transcript.challenge::<C::C2>() * root_blind_C2.unwrap());
+-      root_blind_pok[.. 32].copy_from_slice(&root_blind_R);
+-      root_blind_pok[32 ..].copy_from_slice(s.to_repr().as_ref());
++      root_blind_pok[.. 48].copy_from_slice(&root_blind_R);
++      root_blind_pok[48 ..].copy_from_slice(s.to_repr().as_ref());
+     }
+ 
+     // Create the circuits
+@@ -742,7 +738,7 @@ where
+     c2_statement.prove(rng, &mut transcript, c2_witness.unwrap())?;
+ 
+     let res = Fcmp { _curves: PhantomData, proof: transcript.complete(), root_blind_pok };
+-    debug_assert_eq!(res.proof.len() + 64, Self::proof_size(inputs, layers));
++    debug_assert_eq!(res.proof.len() + 96, Self::proof_size(inputs, layers));
+     Ok(res)
+   }
+ 
+@@ -817,19 +813,19 @@ where
+ 
+     let mut input_openings = Vec::with_capacity(inputs.len());
+     for _ in inputs {
+-      // Since this is presumed over Ed25519, which has a 253-bit discrete logarithm, we have two
+-      // items avilable in padding. We use this padding for all the other points we must commit to
+-      // For o_blind, we use the padding for O
+-      let (o_blind_claim, O) = append_claimed_point_1(&mut c1_tape);
+-      // For i_blind_u, we use the padding for I
+-      let (i_blind_u_claim, I) = append_claimed_point_1(&mut c1_tape);
++      // A 383-bit discrete logarithm leaves no padding, so one extra word, before the first claimed
++      // point, holds O, I, (i_blind V), and C
++      let coords = c1_tape.append(None);
++      let (O, I) = (&coords[0 .. 2], &coords[2 .. 4]);
++      let (i_blind_V, C) = (&coords[4 .. 6], &coords[6 .. 8]);
++      let (o_blind_claim, _) = append_claimed_point_1(&mut c1_tape);
++      let (i_blind_u_claim, _) = append_claimed_point_1(&mut c1_tape);
+ 
+       // Commit to the divisor for `i_blind V`, which doesn't commit to the point `i_blind V`
+       // (and that still has to be done)
+       let (i_blind_v_divisor, _extra) = c1_tape.append_divisor(None, None);
+ 
+-      // For i_blind_blind, we use the padding for (i_blind V)
+-      let (i_blind_blind_claim, i_blind_V) = append_claimed_point_1(&mut c1_tape);
++      let (i_blind_blind_claim, _) = append_claimed_point_1(&mut c1_tape);
+ 
+       let i_blind_v_claim = PointWithDlog {
+         // This has the same discrete log, i_blind, as i_blind_u
+@@ -838,8 +834,7 @@ where
+         point: (i_blind_V[0], i_blind_V[1]),
+       };
+ 
+-      // For c_blind, we use the padding for C
+-      let (c_blind_claim, C) = append_claimed_point_1(&mut c1_tape);
++      let (c_blind_claim, _) = append_claimed_point_1(&mut c1_tape);
+ 
+       input_openings.push(TranscriptedInput {
+         O: (O[0], O[1]),
+@@ -882,7 +877,7 @@ where
+     let commitment_blind_claims_2 = commitment_blind_claims_2.into_iter();
+ 
+     let mut transcript = VerifierTranscript::new(
+-      Self::transcript(tree, inputs, &self.root_blind_pok[.. 32]),
++      Self::transcript(tree, inputs, &self.root_blind_pok[.. 48]),
+       &self.proof,
+     );
+     let proof_1_vcs = transcript.read_commitments::<C::C1>(c1_tape.commitments.len(), 0)?;
+@@ -905,8 +900,8 @@ where
+       };
+       match (claimed_root, tree) {
+         (TreeRoot::C1(claimed), TreeRoot::C1(actual)) => {
+-          let R = <C::C1 as Ciphersuite>::read_G(&mut &self.root_blind_pok[.. 32])?;
+-          let s = <C::C1 as Ciphersuite>::read_F(&mut &self.root_blind_pok[32 ..])?;
++          let R = <C::C1 as Ciphersuite>::read_G(&mut &self.root_blind_pok[.. 48])?;
++          let s = <C::C1 as Ciphersuite>::read_F(&mut &self.root_blind_pok[48 ..])?;
+ 
+           let c = transcript.challenge::<C::C1>();
+ 
+@@ -918,8 +913,8 @@ where
+           verifier_1.h -= s * batch_verifier_weight;
+         }
+         (TreeRoot::C2(claimed), TreeRoot::C2(actual)) => {
+-          let R = <C::C2 as Ciphersuite>::read_G(&mut &self.root_blind_pok[.. 32])?;
+-          let s = <C::C2 as Ciphersuite>::read_F(&mut &self.root_blind_pok[32 ..])?;
++          let R = <C::C2 as Ciphersuite>::read_G(&mut &self.root_blind_pok[.. 48])?;
++          let s = <C::C2 as Ciphersuite>::read_F(&mut &self.root_blind_pok[48 ..])?;
+ 
+           let c = transcript.challenge::<C::C2>();
+ 
+@@ -989,9 +984,9 @@ where
+ 
+   /// Read an FCMP.
+   pub fn read(reader: &mut impl io::Read, inputs: usize, layers: usize) -> io::Result<Self> {
+-    let mut proof = vec![0; Self::proof_size(inputs, layers) - 64];
++    let mut proof = vec![0; Self::proof_size(inputs, layers) - 96];
+     reader.read_exact(&mut proof)?;
+-    let mut root_blind_pok = [0; 64];
++    let mut root_blind_pok = [0; 96];
+     reader.read_exact(&mut root_blind_pok)?;
+     Ok(Self { _curves: PhantomData, proof, root_blind_pok })
+   }
+diff --git a/crypto/fcmps/src/prover/mod.rs b/crypto/fcmps/src/prover/mod.rs
+index 68f9296..6f87422 100644
+--- a/crypto/fcmps/src/prover/mod.rs
++++ b/crypto/fcmps/src/prover/mod.rs
+@@ -335,32 +335,35 @@ where
+           )
+         };
+ 
+-      // Since this is presumed over Ed25519, which has a 253-bit discrete logarithm, we have two
+-      // items avilable in padding. We use this padding for all the other points we must commit to
+-      // For o_blind, we use the padding for O
+-      let (o_blind_claim, O) = {
+-        let (x, y) = <C::OC as Ciphersuite>::G::to_xy(input.output.O).unwrap();
+-
+-        append_claimed_point(
+-          c1_tape,
+-          input.output_blinds.o_blind.0.scalar.decomposition(),
+-          input.output_blinds.o_blind.0.scalar_mul_and_divisor.clone(),
+-          vec![x, y],
+-        )
++      // A 383-bit discrete logarithm leaves no padding, so one extra word, before the first claimed
++      // point, holds O, I, (i_blind V), and C
++      let coords = {
++        let (o_x, o_y) = <C::OC as Ciphersuite>::G::to_xy(input.output.O).unwrap();
++        let (i_x, i_y) = <C::OC as Ciphersuite>::G::to_xy(input.output.I).unwrap();
++        let (v_x, v_y) = (input.output_blinds.i_blind.v.x, input.output_blinds.i_blind.v.y);
++        let (c_x, c_y) = <C::OC as Ciphersuite>::G::to_xy(input.output.C).unwrap();
++        let mut word = vec![o_x, o_y, i_x, i_y, v_x, v_y, c_x, c_y];
++        word.resize(COMMITMENT_WORD_LEN, <C::C1 as Ciphersuite>::F::ZERO);
++        c1_tape.append(Some(word))
+       };
+-      let O = (O[0], O[1]);
+-
+-      // For i_blind_u, we use the padding for I
+-      let (i_blind_u_claim, I) = {
+-        let (x, y) = <C::OC as Ciphersuite>::G::to_xy(input.output.I).unwrap();
+-        append_claimed_point(
+-          c1_tape,
+-          input.output_blinds.i_blind.scalar.decomposition(),
+-          input.output_blinds.i_blind.u.clone(),
+-          vec![x, y],
+-        )
+-      };
+-      let I = (I[0], I[1]);
++      let O = (coords[0], coords[1]);
++      let I = (coords[2], coords[3]);
++      let i_blind_V = &coords[4 .. 6];
++      let C = (coords[6], coords[7]);
++
++      let (o_blind_claim, _) = append_claimed_point(
++        c1_tape,
++        input.output_blinds.o_blind.0.scalar.decomposition(),
++        input.output_blinds.o_blind.0.scalar_mul_and_divisor.clone(),
++        vec![],
++      );
++
++      let (i_blind_u_claim, _) = append_claimed_point(
++        c1_tape,
++        input.output_blinds.i_blind.scalar.decomposition(),
++        input.output_blinds.i_blind.u.clone(),
++        vec![],
++      );
+ 
+       // Commit to the divisor for `i_blind V`, which doesn't commit to the point `i_blind V`
+       // (and that still has to be done)
+@@ -370,16 +373,12 @@ where
+         Some(<C::C1 as Ciphersuite>::F::ZERO),
+       );
+ 
+-      // For i_blind_blind, we use the padding for (i_blind V)
+-      let (i_blind_blind_claim, i_blind_V) = {
+-        let (x, y) = (input.output_blinds.i_blind.v.x, input.output_blinds.i_blind.v.y);
+-        append_claimed_point(
+-          c1_tape,
+-          input.output_blinds.i_blind_blind.0.scalar.decomposition(),
+-          input.output_blinds.i_blind_blind.0.scalar_mul_and_divisor.clone(),
+-          vec![x, y],
+-        )
+-      };
++      let (i_blind_blind_claim, _) = append_claimed_point(
++        c1_tape,
++        input.output_blinds.i_blind_blind.0.scalar.decomposition(),
++        input.output_blinds.i_blind_blind.0.scalar_mul_and_divisor.clone(),
++        vec![],
++      );
+ 
+       let i_blind_v_claim = PointWithDlog {
+         // This has the same discrete log, i_blind, as i_blind_u
+@@ -388,17 +387,12 @@ where
+         point: (i_blind_V[0], i_blind_V[1]),
+       };
+ 
+-      // For c_blind, we use the padding for C
+-      let (c_blind_claim, C) = {
+-        let (x, y) = <C::OC as Ciphersuite>::G::to_xy(input.output.C).unwrap();
+-        append_claimed_point(
+-          c1_tape,
+-          input.output_blinds.c_blind.0.scalar.decomposition(),
+-          input.output_blinds.c_blind.0.scalar_mul_and_divisor.clone(),
+-          vec![x, y],
+-        )
+-      };
+-      let C = (C[0], C[1]);
++      let (c_blind_claim, _) = append_claimed_point(
++        c1_tape,
++        input.output_blinds.c_blind.0.scalar.decomposition(),
++        input.output_blinds.c_blind.0.scalar_mul_and_divisor.clone(),
++        vec![],
++      );
+ 
+       // We now have committed to O, I, C, and all interpolated points
+ 
+diff --git a/crypto/fcmps/src/tape.rs b/crypto/fcmps/src/tape.rs
+index 1532ed2..5de3b1b 100644
+--- a/crypto/fcmps/src/tape.rs
++++ b/crypto/fcmps/src/tape.rs
+@@ -103,10 +103,10 @@ impl<F: Zeroize + PrimeFieldBits> VectorCommitmentTape<F> {
+     branch_variables
+   }
+ 
+-  /// Append a discrete logarithm of up to 255 coefficients, allowing usage of the extra slot for
++  /// Append a discrete logarithm of up to 383 coefficients, allowing usage of the extra slot for
+   /// an arbitrary variable.
+   ///
+-  /// If the discrete logarithm is less than 255 bits, additional extra elements may be provided
++  /// If the discrete logarithm is less than 383 bits, additional extra elements may be provided
+   /// (`padding`), yet these are only accessible on certain curves. This function panics if more
+   /// elements are provided in `padding` than free spaces remaining.
+   #[allow(clippy::type_complexity)]
+@@ -116,40 +116,42 @@ impl<F: Zeroize + PrimeFieldBits> VectorCommitmentTape<F> {
+     padding: Option<Vec<F>>,
+     extra: Option<F>,
+   ) -> (Box<GenericArray<Variable, Parameters::ScalarBits>>, Vec<Variable>, Variable) {
+-    assert!(Parameters::ScalarBits::USIZE <= 255);
++    assert!(Parameters::ScalarBits::USIZE <= 383);
+     let dlog_bits = Parameters::ScalarBits::USIZE;
+ 
+     let witness = dlog.map(|dlog| {
+-      let mut witness = Vec::with_capacity(256);
++      let mut witness = Vec::with_capacity(384);
+       assert_eq!(dlog.len(), dlog_bits);
+       for coeff in dlog {
+         witness.push(F::from(*coeff));
+       }
+ 
+       let padding = padding.unwrap();
+-      assert!(padding.len() <= (255 - dlog_bits));
+-      for i in 0 .. (255 - dlog_bits) {
++      assert!(padding.len() <= (383 - dlog_bits));
++      for i in 0 .. (383 - dlog_bits) {
+         witness.push(*padding.get(i).unwrap_or(&F::ZERO));
+       }
+-      assert_eq!(witness.len(), 255);
++      assert_eq!(witness.len(), 383);
+ 
+       // Since we have an extra slot, push an extra item
+       witness.push(extra.unwrap());
+       witness
+     });
+ 
+-    let (witness_a, witness_b) = witness
++    let (witness_a, witness_b, witness_c) = witness
+       .map(|mut witness| {
+-        debug_assert_eq!(witness.len(), 2 * COMMITMENT_WORD_LEN);
++        debug_assert_eq!(witness.len(), 3 * COMMITMENT_WORD_LEN);
++        let witness_c = witness.split_off(2 * COMMITMENT_WORD_LEN);
+         let witness_b = witness.split_off(COMMITMENT_WORD_LEN);
+-        (Some(witness), Some(witness_b))
++        (Some(witness), Some(witness_b), Some(witness_c))
+       })
+-      .unwrap_or((None, None));
++      .unwrap_or((None, None, None));
+     let mut variables = self.append(witness_a);
+     variables.append(&mut self.append(witness_b));
++    variables.append(&mut self.append(witness_c));
+ 
+     let extra = variables.pop().unwrap();
+-    let padding = variables.drain(dlog_bits .. 255).collect::<Vec<_>>();
++    let padding = variables.drain(dlog_bits .. 383).collect::<Vec<_>>();
+     let dlog = GenericArray::try_from_vec(variables).unwrap();
+     (dlog, padding, extra)
+   }
+@@ -162,7 +164,7 @@ impl<F: Zeroize + PrimeFieldBits> VectorCommitmentTape<F> {
+     let witness = divisor.map(|divisor| {
+       // Divisor y
+       // This takes 1 slot
+-      let mut divisor_witness = Vec::with_capacity(256);
++      let mut divisor_witness = Vec::with_capacity(384);
+       divisor_witness.push(*divisor.y_coefficients.first().unwrap_or(&F::ZERO));
+ 
+       // Divisor yx
+@@ -186,8 +188,8 @@ impl<F: Zeroize + PrimeFieldBits> VectorCommitmentTape<F> {
+       // This takes 1 slot
+       divisor_witness.push(divisor.zero_coefficient);
+ 
+-      assert!(divisor_witness.len() <= 255);
+-      while divisor_witness.len() < 255 {
++      assert!(divisor_witness.len() <= 383);
++      while divisor_witness.len() < 383 {
+         divisor_witness.push(F::ZERO);
+       }
+ 
+@@ -197,15 +199,17 @@ impl<F: Zeroize + PrimeFieldBits> VectorCommitmentTape<F> {
+       witness
+     });
+ 
+-    let (witness_a, witness_b) = witness
++    let (witness_a, witness_b, witness_c) = witness
+       .map(|mut witness| {
+-        debug_assert_eq!(witness.len(), 2 * COMMITMENT_WORD_LEN);
++        debug_assert_eq!(witness.len(), 3 * COMMITMENT_WORD_LEN);
++        let witness_c = witness.split_off(2 * COMMITMENT_WORD_LEN);
+         let witness_b = witness.split_off(COMMITMENT_WORD_LEN);
+-        (Some(witness), Some(witness_b))
++        (Some(witness), Some(witness_b), Some(witness_c))
+       })
+-      .unwrap_or((None, None));
++      .unwrap_or((None, None, None));
+     let mut variables = self.append(witness_a);
+     variables.append(&mut self.append(witness_b));
++    variables.append(&mut self.append(witness_c));
+ 
+     let extra = variables.pop().unwrap();
+ 
+diff --git a/crypto/fcmps/src/tests.rs b/crypto/fcmps/src/tests.rs
+index a02771c..88aeeac 100644
+--- a/crypto/fcmps/src/tests.rs
++++ b/crypto/fcmps/src/tests.rs
+@@ -4,70 +4,63 @@ use generic_array::typenum::U;
+ 
+ use multiexp::multiexp_vartime;
+ use ciphersuite::Ciphersuite;
+-use dalek_ff_group::Ed25519;
+-use helioselene::{Selene, Helios};
++use helioselene383::{Selene383, Helios383};
+ use ec_divisors::ScalarDecomposition;
+ 
+ use crate::{*, tree::hash_grow};
+ 
+-struct Ed25519Params;
+-impl DiscreteLogParameter for Ed25519Params {
++struct Selene383Params;
++impl DiscreteLogParameter for Selene383Params {
+   #[allow(clippy::as_conversions)]
+-  type ScalarBits = U<{ <<Ed25519 as Ciphersuite>::F as PrimeField>::NUM_BITS as usize }>;
++  type ScalarBits = U<{ <<Selene383 as Ciphersuite>::F as PrimeField>::NUM_BITS as usize }>;
+ }
+ 
+-struct SeleneParams;
+-impl DiscreteLogParameter for SeleneParams {
++struct Helios383Params;
++impl DiscreteLogParameter for Helios383Params {
+   #[allow(clippy::as_conversions)]
+-  type ScalarBits = U<{ <<Selene as Ciphersuite>::F as PrimeField>::NUM_BITS as usize }>;
+-}
+-
+-struct HeliosParams;
+-impl DiscreteLogParameter for HeliosParams {
+-  #[allow(clippy::as_conversions)]
+-  type ScalarBits = U<{ <<Helios as Ciphersuite>::F as PrimeField>::NUM_BITS as usize }>;
++  type ScalarBits = U<{ <<Helios383 as Ciphersuite>::F as PrimeField>::NUM_BITS as usize }>;
+ }
+ 
+ #[derive(Clone)]
+ struct MoneroCurves;
+ impl FcmpCurves for MoneroCurves {
+-  type OC = Ed25519;
+-  type OcParameters = Ed25519Params;
+-  type C1 = Selene;
+-  type C1Parameters = SeleneParams;
+-  type C2 = Helios;
+-  type C2Parameters = HeliosParams;
++  type OC = Helios383;
++  type OcParameters = Helios383Params;
++  type C1 = Selene383;
++  type C1Parameters = Selene383Params;
++  type C2 = Helios383;
++  type C2Parameters = Helios383Params;
+ }
+ 
+ #[allow(clippy::type_complexity)]
+ fn random_params(
+   input_limit: usize,
+ ) -> (
+-  <Ed25519 as Ciphersuite>::G,
+-  <Ed25519 as Ciphersuite>::G,
+-  <Ed25519 as Ciphersuite>::G,
+-  <Ed25519 as Ciphersuite>::G,
++  <Helios383 as Ciphersuite>::G,
++  <Helios383 as Ciphersuite>::G,
++  <Helios383 as Ciphersuite>::G,
++  <Helios383 as Ciphersuite>::G,
+   FcmpParams<MoneroCurves>,
+ ) {
+-  let G = <Ed25519 as Ciphersuite>::G::random(&mut OsRng);
+-  let T = <Ed25519 as Ciphersuite>::G::random(&mut OsRng);
+-  let U = <Ed25519 as Ciphersuite>::G::random(&mut OsRng);
+-  let V = <Ed25519 as Ciphersuite>::G::random(&mut OsRng);
++  let G = <Helios383 as Ciphersuite>::G::random(&mut OsRng);
++  let T = <Helios383 as Ciphersuite>::G::random(&mut OsRng);
++  let U = <Helios383 as Ciphersuite>::G::random(&mut OsRng);
++  let V = <Helios383 as Ciphersuite>::G::random(&mut OsRng);
+ 
+   let params = FcmpParams::<MoneroCurves>::new(
+-    generalized_bulletproofs::tests::insecure_test_generators::<_, Selene>(
++    generalized_bulletproofs::tests::insecure_test_generators::<_, Selene383>(
+       &mut OsRng,
+       2 * (input_limit * 256),
+     )
+     .unwrap(),
+-    generalized_bulletproofs::tests::insecure_test_generators::<_, Helios>(
++    generalized_bulletproofs::tests::insecure_test_generators::<_, Helios383>(
+       &mut OsRng,
+       2 * (input_limit * 128),
+     )
+     .unwrap(),
+     // Hash init generators
+-    <Selene as Ciphersuite>::G::random(&mut OsRng),
+-    <Helios as Ciphersuite>::G::random(&mut OsRng),
++    <Selene383 as Ciphersuite>::G::random(&mut OsRng),
++    <Helios383 as Ciphersuite>::G::random(&mut OsRng),
+     // G, T, U, V
+     G,
+     T,
+@@ -78,17 +71,17 @@ fn random_params(
+   (G, T, U, V, params)
+ }
+ 
+-fn random_output() -> Output<<Ed25519 as Ciphersuite>::G> {
+-  let O = <Ed25519 as Ciphersuite>::G::random(&mut OsRng);
+-  let I = <Ed25519 as Ciphersuite>::G::random(&mut OsRng);
+-  let C = <Ed25519 as Ciphersuite>::G::random(&mut OsRng);
++fn random_output() -> Output<<Helios383 as Ciphersuite>::G> {
++  let O = <Helios383 as Ciphersuite>::G::random(&mut OsRng);
++  let I = <Helios383 as Ciphersuite>::G::random(&mut OsRng);
++  let C = <Helios383 as Ciphersuite>::G::random(&mut OsRng);
+   Output::new(O, I, C).unwrap()
+ }
+ 
+ fn random_path(
+   params: &FcmpParams<MoneroCurves>,
+   layers: usize,
+-) -> (Path<MoneroCurves>, TreeRoot<Selene, Helios>) {
++) -> (Path<MoneroCurves>, TreeRoot<Selene383, Helios383>) {
+   assert!(layers >= 1);
+ 
+   let mut leaves = vec![];
+@@ -104,9 +97,9 @@ fn random_path(
+     for (scalar, point) in leaves
+       .iter()
+       .flat_map(|output| {
+-        let O = <Ed25519 as Ciphersuite>::G::to_xy(output.O).unwrap();
+-        let I = <Ed25519 as Ciphersuite>::G::to_xy(output.I).unwrap();
+-        let C = <Ed25519 as Ciphersuite>::G::to_xy(output.C).unwrap();
++        let O = <Helios383 as Ciphersuite>::G::to_xy(output.O).unwrap();
++        let I = <Helios383 as Ciphersuite>::G::to_xy(output.I).unwrap();
++        let C = <Helios383 as Ciphersuite>::G::to_xy(output.C).unwrap();
+         [O.0, O.1, I.0, I.1, C.0, C.1]
+       })
+       .zip(params.curve_1_generators.g_bold_slice())
+@@ -126,14 +119,14 @@ fn random_path(
+ 
+     let mut curve_2_layer = vec![];
+     while curve_2_layer.len() < LAYER_TWO_LEN {
+-      curve_2_layer.push(<Selene as Ciphersuite>::G::random(&mut OsRng));
++      curve_2_layer.push(<Selene383 as Ciphersuite>::G::random(&mut OsRng));
+     }
+     let layer_len = curve_2_layer.len();
+     curve_2_layer[usize::try_from(OsRng.next_u64()).unwrap() % layer_len] =
+       selene_hash.take().unwrap();
+     let curve_2_layer = curve_2_layer
+       .into_iter()
+-      .map(|point| <Selene as Ciphersuite>::G::to_xy(point).unwrap().0)
++      .map(|point| <Selene383 as Ciphersuite>::G::to_xy(point).unwrap().0)
+       .collect::<Vec<_>>();
+ 
+     helios_hash = Some({
+@@ -152,14 +145,14 @@ fn random_path(
+ 
+     let mut curve_1_layer = vec![];
+     while curve_1_layer.len() < LAYER_ONE_LEN {
+-      curve_1_layer.push(<Helios as Ciphersuite>::G::random(&mut OsRng));
++      curve_1_layer.push(<Helios383 as Ciphersuite>::G::random(&mut OsRng));
+     }
+     let layer_len = curve_1_layer.len();
+     curve_1_layer[usize::try_from(OsRng.next_u64()).unwrap() % layer_len] =
+       helios_hash.take().unwrap();
+     let curve_1_layer = curve_1_layer
+       .into_iter()
+-      .map(|point| <Helios as Ciphersuite>::G::to_xy(point).unwrap().0)
++      .map(|point| <Helios383 as Ciphersuite>::G::to_xy(point).unwrap().0)
+       .collect::<Vec<_>>();
+ 
+     selene_hash = Some({
+@@ -178,9 +171,9 @@ fn random_path(
+   }
+ 
+   let root = if let Some(selene_hash) = selene_hash {
+-    TreeRoot::<Selene, Helios>::C1(selene_hash)
++    TreeRoot::<Selene383, Helios383>::C1(selene_hash)
+   } else {
+-    TreeRoot::<Selene, Helios>::C2(helios_hash.unwrap())
++    TreeRoot::<Selene383, Helios383>::C2(helios_hash.unwrap())
+   };
+ 
+   (Path { output, leaves, curve_2_layers, curve_1_layers }, root)
+@@ -190,7 +183,7 @@ fn random_paths(
+   params: &FcmpParams<MoneroCurves>,
+   layers: usize,
+   paths: usize,
+-) -> (Vec<Path<MoneroCurves>>, TreeRoot<Selene, Helios>) {
++) -> (Vec<Path<MoneroCurves>>, TreeRoot<Selene383, Helios383>) {
+   assert!(paths >= 1);
+   assert!(paths <= LAYER_ONE_LEN.min(LAYER_TWO_LEN));
+ 
+@@ -225,9 +218,9 @@ fn random_paths(
+ 
+     let mut new_leaves_layer = vec![];
+     for output in shuffled_outputs {
+-      let O = <Ed25519 as Ciphersuite>::G::to_xy(output.O).unwrap();
+-      let I = <Ed25519 as Ciphersuite>::G::to_xy(output.I).unwrap();
+-      let C = <Ed25519 as Ciphersuite>::G::to_xy(output.C).unwrap();
++      let O = <Helios383 as Ciphersuite>::G::to_xy(output.O).unwrap();
++      let I = <Helios383 as Ciphersuite>::G::to_xy(output.I).unwrap();
++      let C = <Helios383 as Ciphersuite>::G::to_xy(output.C).unwrap();
+       new_leaves_layer.extend(&[O.0, O.1, I.0, I.1, C.0, C.1]);
+     }
+ 
+@@ -236,7 +229,7 @@ fn random_paths(
+         &params.curve_1_generators,
+         params.curve_1_hash_init,
+         0,
+-        <Selene as Ciphersuite>::F::ZERO,
++        <Selene383 as Ciphersuite>::F::ZERO,
+         &new_leaves_layer,
+       )
+       .unwrap(),
+@@ -245,21 +238,21 @@ fn random_paths(
+     let mut branch = vec![];
+     for path in &res {
+       branch.push(
+-        <Selene as Ciphersuite>::G::to_xy(if let Some(branch) = path.curve_1_layers.last() {
++        <Selene383 as Ciphersuite>::G::to_xy(if let Some(branch) = path.curve_1_layers.last() {
+           hash_grow(
+             &params.curve_1_generators,
+             params.curve_1_hash_init,
+             0,
+-            <Selene as Ciphersuite>::F::ZERO,
++            <Selene383 as Ciphersuite>::F::ZERO,
+             branch,
+           )
+           .unwrap()
+         } else {
+           let mut leaves_layer = vec![];
+           for output in &path.leaves {
+-            let O = <Ed25519 as Ciphersuite>::G::to_xy(output.O).unwrap();
+-            let I = <Ed25519 as Ciphersuite>::G::to_xy(output.I).unwrap();
+-            let C = <Ed25519 as Ciphersuite>::G::to_xy(output.C).unwrap();
++            let O = <Helios383 as Ciphersuite>::G::to_xy(output.O).unwrap();
++            let I = <Helios383 as Ciphersuite>::G::to_xy(output.I).unwrap();
++            let C = <Helios383 as Ciphersuite>::G::to_xy(output.C).unwrap();
+             leaves_layer.extend(&[O.0, O.1, I.0, I.1, C.0, C.1]);
+           }
+ 
+@@ -267,7 +260,7 @@ fn random_paths(
+             &params.curve_1_generators,
+             params.curve_1_hash_init,
+             0,
+-            <Selene as Ciphersuite>::F::ZERO,
++            <Selene383 as Ciphersuite>::F::ZERO,
+             &leaves_layer,
+           )
+           .unwrap()
+@@ -277,7 +270,7 @@ fn random_paths(
+       );
+     }
+     while branch.len() < LAYER_TWO_LEN {
+-      branch.push(<Helios as Ciphersuite>::F::random(&mut OsRng));
++      branch.push(<Helios383 as Ciphersuite>::F::random(&mut OsRng));
+     }
+     let mut shuffled_branch = vec![];
+     while !branch.is_empty() {
+@@ -294,7 +287,7 @@ fn random_paths(
+         &params.curve_2_generators,
+         params.curve_2_hash_init,
+         0,
+-        <Helios as Ciphersuite>::F::ZERO,
++        <Helios383 as Ciphersuite>::F::ZERO,
+         &shuffled_branch,
+       )
+       .unwrap(),
+@@ -303,13 +296,13 @@ fn random_paths(
+     let mut branch = vec![];
+     for path in &res {
+       branch.push(
+-        <Helios as Ciphersuite>::G::to_xy({
++        <Helios383 as Ciphersuite>::G::to_xy({
+           let branch = path.curve_2_layers.last().unwrap();
+           hash_grow(
+             &params.curve_2_generators,
+             params.curve_2_hash_init,
+             0,
+-            <Helios as Ciphersuite>::F::ZERO,
++            <Helios383 as Ciphersuite>::F::ZERO,
+             branch,
+           )
+           .unwrap()
+@@ -319,7 +312,7 @@ fn random_paths(
+       );
+     }
+     while branch.len() < LAYER_ONE_LEN {
+-      branch.push(<Selene as Ciphersuite>::F::random(&mut OsRng));
++      branch.push(<Selene383 as Ciphersuite>::F::random(&mut OsRng));
+     }
+     let mut shuffled_branch = vec![];
+     while !branch.is_empty() {
+@@ -336,7 +329,7 @@ fn random_paths(
+         &params.curve_1_generators,
+         params.curve_1_hash_init,
+         0,
+-        <Selene as Ciphersuite>::F::ZERO,
++        <Selene383 as Ciphersuite>::F::ZERO,
+         &shuffled_branch,
+       )
+       .unwrap(),
+@@ -349,19 +342,19 @@ fn random_paths(
+ 
+     let mut leaves_layer = vec![];
+     for output in &path.leaves {
+-      let O = <Ed25519 as Ciphersuite>::G::to_xy(output.O).unwrap();
+-      let I = <Ed25519 as Ciphersuite>::G::to_xy(output.I).unwrap();
+-      let C = <Ed25519 as Ciphersuite>::G::to_xy(output.C).unwrap();
++      let O = <Helios383 as Ciphersuite>::G::to_xy(output.O).unwrap();
++      let I = <Helios383 as Ciphersuite>::G::to_xy(output.I).unwrap();
++      let C = <Helios383 as Ciphersuite>::G::to_xy(output.C).unwrap();
+       leaves_layer.extend(&[O.0, O.1, I.0, I.1, C.0, C.1]);
+     }
+ 
+     let mut c1_hash = Some(
+-      <Selene as Ciphersuite>::G::to_xy(
++      <Selene383 as Ciphersuite>::G::to_xy(
+         hash_grow(
+           &params.curve_1_generators,
+           params.curve_1_hash_init,
+           0,
+-          <Selene as Ciphersuite>::F::ZERO,
++          <Selene383 as Ciphersuite>::F::ZERO,
+           &leaves_layer,
+         )
+         .unwrap(),
+@@ -378,12 +371,12 @@ fn random_paths(
+         assert!(layer.iter().any(|leaf| leaf == &c1_hash.unwrap()));
+         c1_hash = None;
+         c2_hash = Some(
+-          <Helios as Ciphersuite>::G::to_xy(
++          <Helios383 as Ciphersuite>::G::to_xy(
+             hash_grow(
+               &params.curve_2_generators,
+               params.curve_2_hash_init,
+               0,
+-              <Helios as Ciphersuite>::F::ZERO,
++              <Helios383 as Ciphersuite>::F::ZERO,
+               layer,
+             )
+             .unwrap(),
+@@ -399,12 +392,12 @@ fn random_paths(
+         assert!(layer.iter().any(|leaf| leaf == &c2_hash.unwrap()));
+         c2_hash = None;
+         c1_hash = Some(
+-          <Selene as Ciphersuite>::G::to_xy(
++          <Selene383 as Ciphersuite>::G::to_xy(
+             hash_grow(
+               &params.curve_1_generators,
+               params.curve_1_hash_init,
+               0,
+-              <Selene as Ciphersuite>::F::ZERO,
++              <Selene383 as Ciphersuite>::F::ZERO,
+               layer,
+             )
+             .unwrap(),
+@@ -419,10 +412,10 @@ fn random_paths(
+     }
+     match root {
+       TreeRoot::C1(root) => {
+-        assert_eq!(<Selene as Ciphersuite>::G::to_xy(root).unwrap().0, c1_hash.unwrap());
++        assert_eq!(<Selene383 as Ciphersuite>::G::to_xy(root).unwrap().0, c1_hash.unwrap());
+       }
+       TreeRoot::C2(root) => {
+-        assert_eq!(<Helios as Ciphersuite>::G::to_xy(root).unwrap().0, c2_hash.unwrap());
++        assert_eq!(<Helios383 as Ciphersuite>::G::to_xy(root).unwrap().0, c2_hash.unwrap());
+       }
+     }
+   }
+@@ -431,32 +424,32 @@ fn random_paths(
+ }
+ 
+ fn random_output_blinds(
+-  G: <Ed25519 as Ciphersuite>::G,
+-  T: <Ed25519 as Ciphersuite>::G,
+-  U: <Ed25519 as Ciphersuite>::G,
+-  V: <Ed25519 as Ciphersuite>::G,
+-) -> OutputBlinds<<Ed25519 as Ciphersuite>::G> {
++  G: <Helios383 as Ciphersuite>::G,
++  T: <Helios383 as Ciphersuite>::G,
++  U: <Helios383 as Ciphersuite>::G,
++  V: <Helios383 as Ciphersuite>::G,
++) -> OutputBlinds<<Helios383 as Ciphersuite>::G> {
+   let output_blinds_start = std::time::Instant::now();
+   let res = OutputBlinds::new(
+     OBlind::new(
+       T,
+-      ScalarDecomposition::new(<Ed25519 as Ciphersuite>::F::random(&mut OsRng)).unwrap(),
++      ScalarDecomposition::new(<Helios383 as Ciphersuite>::F::random(&mut OsRng)).unwrap(),
+     )
+     .unwrap(),
+     IBlind::new(
+       U,
+       V,
+-      ScalarDecomposition::new(<Ed25519 as Ciphersuite>::F::random(&mut OsRng)).unwrap(),
++      ScalarDecomposition::new(<Helios383 as Ciphersuite>::F::random(&mut OsRng)).unwrap(),
+     )
+     .unwrap(),
+     IBlindBlind::new(
+       T,
+-      ScalarDecomposition::new(<Ed25519 as Ciphersuite>::F::random(&mut OsRng)).unwrap(),
++      ScalarDecomposition::new(<Helios383 as Ciphersuite>::F::random(&mut OsRng)).unwrap(),
+     )
+     .unwrap(),
+     CBlind::new(
+       G,
+-      ScalarDecomposition::new(<Ed25519 as Ciphersuite>::F::random(&mut OsRng)).unwrap(),
++      ScalarDecomposition::new(<Helios383 as Ciphersuite>::F::random(&mut OsRng)).unwrap(),
+     )
+     .unwrap(),
+   );
+@@ -467,15 +460,15 @@ fn random_output_blinds(
+ fn blind_branches(
+   params: &FcmpParams<MoneroCurves>,
+   branches: Branches<MoneroCurves>,
+-  output_blinds: Vec<OutputBlinds<<Ed25519 as Ciphersuite>::G>>,
++  output_blinds: Vec<OutputBlinds<<Helios383 as Ciphersuite>::G>>,
+ ) -> BranchesWithBlinds<MoneroCurves> {
+   let branch_blinds_start = std::time::Instant::now();
+   let mut branches_1_blinds = vec![];
+   for _ in 0 .. branches.necessary_c1_blinds() {
+     branches_1_blinds.push(
+-      BranchBlind::<<Selene as Ciphersuite>::G>::new(
++      BranchBlind::<<Selene383 as Ciphersuite>::G>::new(
+         params.curve_1_generators.h(),
+-        ScalarDecomposition::new(<Selene as Ciphersuite>::F::random(&mut OsRng)).unwrap(),
++        ScalarDecomposition::new(<Selene383 as Ciphersuite>::F::random(&mut OsRng)).unwrap(),
+       )
+       .unwrap(),
+     );
+@@ -484,9 +477,9 @@ fn blind_branches(
+   let mut branches_2_blinds = vec![];
+   for _ in 0 .. branches.necessary_c2_blinds() {
+     branches_2_blinds.push(
+-      BranchBlind::<<Helios as Ciphersuite>::G>::new(
++      BranchBlind::<<Helios383 as Ciphersuite>::G>::new(
+         params.curve_2_generators.h(),
+-        ScalarDecomposition::new(<Helios as Ciphersuite>::F::random(&mut OsRng)).unwrap(),
++        ScalarDecomposition::new(<Helios383 as Ciphersuite>::F::random(&mut OsRng)).unwrap(),
+       )
+       .unwrap(),
+     );
+@@ -507,9 +500,9 @@ fn verify_fn(
+   batch: usize,
+   proof: &Fcmp<MoneroCurves>,
+   params: &FcmpParams<MoneroCurves>,
+-  root: TreeRoot<Selene, Helios>,
++  root: TreeRoot<Selene383, Helios383>,
+   layers: usize,
+-  inputs: &[Input<<Selene as Ciphersuite>::F>],
++  inputs: &[Input<<Selene383 as Ciphersuite>::F>],
+ ) {
+   let mut times = vec![];
+   for _ in 0 .. iters {

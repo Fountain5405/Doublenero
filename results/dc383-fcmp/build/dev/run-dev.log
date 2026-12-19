@@ -1,0 +1,210 @@
+warning: variant `InconsistentWitness` is never constructed
+   --> crypto/generalized-bulletproofs/src/inner_product.rs:101:3
+    |
+ 93 | pub(crate) enum IpProveError {
+    |                 ------------ variant in this enum
+...
+101 |   InconsistentWitness,
+    |   ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `IpProveError` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `generalized-bulletproofs` (lib) generated 1 warning
+warning: value assigned to `mark` is never read
+   --> crypto/fcmps/src/lib.rs:795:7
+    |
+795 |       mark = std::time::Instant::now();
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `full-chain-membership-proofs` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.04s
+     Running unittests src/lib.rs (target/release/deps/full_chain_membership_proofs-a51d65fdec027c81)
+
+running 1 test
+test dc_measure::dc_fcmp ... DC_INFO   leg=383 rustc=rustc_1.99.1_(58cf8f9c3_2026-10-13) profile=release commit=676a83a1cdcc cores=16 protocol=study debug_assertions=false opt_level=3
+Output blinds took 7397ms to calculate
+Output blinds took 7404ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 20706ms to calculate
+DC_PHASE  leg=383 inputs=2 layers=8 phase=prove_tapes ms=5.141
+DC_PHASE  leg=383 inputs=2 layers=8 phase=prove_commit ms=191738.941
+DC_PHASE  leg=383 inputs=2 layers=8 phase=prove_circuit ms=31.106
+DC_PHASE  leg=383 inputs=2 layers=8 phase=prove_c1 ms=35919.594
+DC_PHASE  leg=383 inputs=2 layers=8 phase=prove_c2 ms=15839.775
+Output blinds took 7419ms to calculate
+Output blinds took 7424ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 20738ms to calculate
+Output blinds took 7376ms to calculate
+Output blinds took 7387ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 20649ms to calculate
+DC_ROWS   leg=383 inputs=2 layers=8 c1_muls=506 c2_muls=256 c1_padded=512 c2_padded=256 c1_commitments=31 c2_commitments=31
+DC_SIZE   leg=383 part=fcmp inputs=2 layers=8 bytes=14880 formula_bytes=14880 elements=308
+DC_PROVE  leg=383 part=fcmp inputs=2 layers=8 runs=3 blinds_median_ms=35508.221 median_ms=243268.808 min_ms=242722.448 max_ms=243537.427
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=8 batch=1 threads=1 runs=9 median_ms=166.433 min_ms=166.145 max_ms=166.959 per_proof_ms=166.433
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=8 batch=4 threads=1 runs=3 median_ms=329.622 min_ms=329.475 max_ms=329.751 per_proof_ms=82.406
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=8 batch=16 threads=1 runs=3 median_ms=983.030 min_ms=982.446 max_ms=983.230 per_proof_ms=61.439
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=8 batch=64 threads=1 runs=3 median_ms=3600.823 min_ms=3597.774 max_ms=3604.270 per_proof_ms=56.263
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=8 batch=16 threads=16 runs=3 median_ms=1230.652 min_ms=1148.794 max_ms=1282.420 per_proof_ms=4.807
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=8 case=byte_first rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=8 case=byte_middle rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=8 case=byte_last rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=8 case=wrong_root rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=8 case=swapped_inputs rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=8 case=batch_one_bad rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=8 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=383 inputs=2 layers=8 phase=setup ms=2848.332
+DC_PHASE  leg=383 inputs=2 layers=8 phase=blinds ms=106504.718
+DC_PHASE  leg=383 inputs=2 layers=8 phase=prove ms=729528.683
+DC_PHASE  leg=383 inputs=2 layers=8 phase=verify ms=16238.720
+DC_PHASE  leg=383 inputs=2 layers=8 phase=allcores ms=3663.387
+DC_PHASE  leg=383 inputs=2 layers=8 phase=tamper ms=1003.900
+Output blinds took 7250ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 10149ms to calculate
+Output blinds took 7245ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 10140ms to calculate
+Output blinds took 7250ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 10132ms to calculate
+DC_ROWS   leg=383 inputs=1 layers=8 c1_muls=253 c2_muls=128 c1_padded=256 c2_padded=128 c1_commitments=27 c2_commitments=28
+DC_SIZE   leg=383 part=fcmp inputs=1 layers=8 bytes=13344 formula_bytes=13344 elements=276
+DC_PROVE  leg=383 part=fcmp inputs=1 layers=8 runs=3 blinds_median_ms=17386.657 median_ms=60180.378 min_ms=60179.864 max_ms=60220.686
+DC_VERIFY leg=383 part=fcmp inputs=1 layers=8 batch=1 threads=1 runs=9 median_ms=108.220 min_ms=108.169 max_ms=108.358 per_proof_ms=108.220
+DC_VERIFY leg=383 part=fcmp inputs=1 layers=8 batch=4 threads=1 runs=3 median_ms=226.469 min_ms=226.420 max_ms=226.528 per_proof_ms=56.617
+DC_VERIFY leg=383 part=fcmp inputs=1 layers=8 batch=16 threads=1 runs=3 median_ms=699.273 min_ms=698.943 max_ms=699.636 per_proof_ms=43.705
+DC_VERIFY leg=383 part=fcmp inputs=1 layers=8 batch=64 threads=1 runs=3 median_ms=2592.800 min_ms=2592.306 max_ms=2593.534 per_proof_ms=40.512
+DC_VERIFY leg=383 part=fcmp inputs=1 layers=8 batch=16 threads=16 runs=3 median_ms=864.649 min_ms=788.631 max_ms=906.528 per_proof_ms=3.378
+DC_TAMPER leg=383 part=fcmp inputs=1 layers=8 case=byte_first rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=1 layers=8 case=byte_middle rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=1 layers=8 case=byte_last rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=1 layers=8 case=wrong_root rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=1 layers=8 case=batch_one_bad rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=1 layers=8 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=383 inputs=1 layers=8 phase=setup ms=0.204
+DC_PHASE  leg=383 inputs=1 layers=8 phase=blinds ms=52170.796
+DC_PHASE  leg=383 inputs=1 layers=8 phase=prove ms=180580.928
+DC_PHASE  leg=383 inputs=1 layers=8 phase=verify ms=11530.241
+DC_PHASE  leg=383 inputs=1 layers=8 phase=allcores ms=2561.197
+DC_PHASE  leg=383 inputs=1 layers=8 phase=tamper ms=1050.591
+Output blinds took 7382ms to calculate
+Output blinds took 7373ms to calculate
+Output blinds took 7386ms to calculate
+Output blinds took 7378ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 41185ms to calculate
+Output blinds took 7352ms to calculate
+Output blinds took 7355ms to calculate
+Output blinds took 7361ms to calculate
+Output blinds took 7366ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 41235ms to calculate
+DC_ROWS   leg=383 inputs=4 layers=8 c1_muls=1012 c2_muls=512 c1_padded=1024 c2_padded=512 c1_commitments=39 c2_commitments=37
+DC_SIZE   leg=383 part=fcmp inputs=4 layers=8 bytes=17760 formula_bytes=17760 elements=368
+DC_PROVE  leg=383 part=fcmp inputs=4 layers=8 runs=2 blinds_median_ms=70706.617 median_ms=599078.227 min_ms=598965.172 max_ms=599078.227
+DC_VERIFY leg=383 part=fcmp inputs=4 layers=8 batch=1 threads=1 runs=9 median_ms=279.568 min_ms=279.065 max_ms=280.168 per_proof_ms=279.568
+DC_VERIFY leg=383 part=fcmp inputs=4 layers=8 batch=4 threads=1 runs=3 median_ms=529.113 min_ms=528.928 max_ms=529.371 per_proof_ms=132.278
+DC_VERIFY leg=383 part=fcmp inputs=4 layers=8 batch=16 threads=1 runs=3 median_ms=1529.071 min_ms=1528.921 max_ms=1530.602 per_proof_ms=95.567
+DC_VERIFY leg=383 part=fcmp inputs=4 layers=8 batch=64 threads=1 runs=3 median_ms=5532.506 min_ms=5531.595 max_ms=5537.585 per_proof_ms=86.445
+DC_VERIFY leg=383 part=fcmp inputs=4 layers=8 batch=16 threads=16 runs=3 median_ms=1866.258 min_ms=1755.596 max_ms=1937.780 per_proof_ms=7.290
+DC_TAMPER leg=383 part=fcmp inputs=4 layers=8 case=byte_first rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=4 layers=8 case=byte_middle rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=4 layers=8 case=byte_last rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=4 layers=8 case=wrong_root rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=4 layers=8 case=batch_one_bad rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=4 layers=8 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=383 inputs=4 layers=8 phase=setup ms=0.523
+DC_PHASE  leg=383 inputs=4 layers=8 phase=blinds ms=141378.271
+DC_PHASE  leg=383 inputs=4 layers=8 phase=prove ms=1198043.399
+DC_PHASE  leg=383 inputs=4 layers=8 phase=verify ms=25293.885
+DC_PHASE  leg=383 inputs=4 layers=8 phase=allcores ms=5560.927
+DC_PHASE  leg=383 inputs=4 layers=8 phase=tamper ms=1406.971
+Output blinds took 7254ms to calculate
+Output blinds took 7272ms to calculate
+Output blinds took 7276ms to calculate
+Output blinds took 7278ms to calculate
+Output blinds took 7259ms to calculate
+Output blinds took 7256ms to calculate
+Output blinds took 7265ms to calculate
+Output blinds took 7260ms to calculate
+32 C1 branch blinds and 24 C2 branch blinds took 81150ms to calculate
+DC_ROWS   leg=383 inputs=8 layers=8 c1_muls=2024 c2_muls=1024 c1_padded=2048 c2_padded=1024 c1_commitments=55 c2_commitments=49
+DC_SIZE   leg=383 part=fcmp inputs=8 layers=8 bytes=23328 formula_bytes=23328 elements=484
+DC_PROVE  leg=383 part=fcmp inputs=8 layers=8 runs=1 blinds_median_ms=139275.943 median_ms=1179278.903 min_ms=1179278.903 max_ms=1179278.903
+DC_VERIFY leg=383 part=fcmp inputs=8 layers=8 batch=1 threads=1 runs=9 median_ms=500.783 min_ms=500.215 max_ms=501.809 per_proof_ms=500.783
+DC_VERIFY leg=383 part=fcmp inputs=8 layers=8 batch=4 threads=1 runs=3 median_ms=926.499 min_ms=926.357 max_ms=926.818 per_proof_ms=231.625
+DC_VERIFY leg=383 part=fcmp inputs=8 layers=8 batch=16 threads=1 runs=3 median_ms=2628.805 min_ms=2627.429 max_ms=2629.362 per_proof_ms=164.300
+DC_VERIFY leg=383 part=fcmp inputs=8 layers=8 batch=64 threads=1 runs=3 median_ms=9437.372 min_ms=9434.610 max_ms=9439.602 per_proof_ms=147.459
+DC_VERIFY leg=383 part=fcmp inputs=8 layers=8 batch=16 threads=16 runs=3 median_ms=3173.276 min_ms=3065.851 max_ms=3224.025 per_proof_ms=12.396
+DC_TAMPER leg=383 part=fcmp inputs=8 layers=8 case=byte_first rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=8 layers=8 case=byte_middle rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=8 layers=8 case=byte_last rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=8 layers=8 case=wrong_root rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=8 layers=8 case=batch_one_bad rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=8 layers=8 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=383 inputs=8 layers=8 phase=setup ms=0.511
+DC_PHASE  leg=383 inputs=8 layers=8 phase=blinds ms=139275.943
+DC_PHASE  leg=383 inputs=8 layers=8 phase=prove ms=1179278.903
+DC_PHASE  leg=383 inputs=8 layers=8 phase=verify ms=43484.303
+DC_PHASE  leg=383 inputs=8 layers=8 phase=allcores ms=9464.379
+DC_PHASE  leg=383 inputs=8 layers=8 phase=tamper ms=2621.797
+Output blinds took 7418ms to calculate
+Output blinds took 7394ms to calculate
+6 C1 branch blinds and 4 C2 branch blinds took 14753ms to calculate
+Output blinds took 7375ms to calculate
+Output blinds took 7366ms to calculate
+6 C1 branch blinds and 4 C2 branch blinds took 14702ms to calculate
+Output blinds took 7374ms to calculate
+Output blinds took 7369ms to calculate
+6 C1 branch blinds and 4 C2 branch blinds took 14700ms to calculate
+DC_ROWS   leg=383 inputs=2 layers=6 c1_muls=402 c2_muls=192 c1_padded=512 c2_padded=256 c1_commitments=26 c2_commitments=23
+DC_SIZE   leg=383 part=fcmp inputs=2 layers=6 bytes=12384 formula_bytes=12384 elements=256
+DC_PROVE  leg=383 part=fcmp inputs=2 layers=6 runs=3 blinds_median_ms=29444.649 median_ms=205763.554 min_ms=205717.116 max_ms=205768.305
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=6 batch=1 threads=1 runs=9 median_ms=157.398 min_ms=157.179 max_ms=157.682 per_proof_ms=157.398
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=6 batch=4 threads=1 runs=3 median_ms=294.355 min_ms=293.991 max_ms=294.601 per_proof_ms=73.589
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=6 batch=16 threads=1 runs=3 median_ms=839.174 min_ms=838.889 max_ms=839.975 per_proof_ms=52.448
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=6 batch=64 threads=1 runs=3 median_ms=3023.990 min_ms=3020.028 max_ms=3025.512 per_proof_ms=47.250
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=6 batch=16 threads=16 runs=3 median_ms=1024.337 min_ms=949.099 max_ms=1147.071 per_proof_ms=4.001
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=6 case=byte_first rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=6 case=byte_middle rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=6 case=byte_last rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=6 case=wrong_root rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=6 case=batch_one_bad rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=6 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=383 inputs=2 layers=6 phase=setup ms=1035.153
+DC_PHASE  leg=383 inputs=2 layers=6 phase=blinds ms=88455.402
+DC_PHASE  leg=383 inputs=2 layers=6 phase=prove ms=617248.976
+DC_PHASE  leg=383 inputs=2 layers=6 phase=verify ms=13887.415
+DC_PHASE  leg=383 inputs=2 layers=6 phase=allcores ms=3121.777
+DC_PHASE  leg=383 inputs=2 layers=6 phase=tamper ms=1196.435
+Output blinds took 7397ms to calculate
+Output blinds took 7383ms to calculate
+6 C1 branch blinds and 6 C2 branch blinds took 17686ms to calculate
+Output blinds took 7367ms to calculate
+Output blinds took 7371ms to calculate
+6 C1 branch blinds and 6 C2 branch blinds took 17674ms to calculate
+Output blinds took 7378ms to calculate
+Output blinds took 7372ms to calculate
+6 C1 branch blinds and 6 C2 branch blinds took 17673ms to calculate
+DC_ROWS   leg=383 inputs=2 layers=7 c1_muls=506 c2_muls=192 c1_padded=512 c2_padded=256 c1_commitments=30 c2_commitments=24
+DC_SIZE   leg=383 part=fcmp inputs=2 layers=7 bytes=13344 formula_bytes=13344 elements=276
+DC_PROVE  leg=383 part=fcmp inputs=2 layers=7 runs=3 blinds_median_ms=32425.216 median_ms=231067.417 min_ms=231064.649 max_ms=231094.846
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=7 batch=1 threads=1 runs=9 median_ms=161.297 min_ms=161.195 max_ms=161.535 per_proof_ms=161.297
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=7 batch=4 threads=1 runs=3 median_ms=310.097 min_ms=309.885 max_ms=310.379 per_proof_ms=77.524
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=7 batch=16 threads=1 runs=3 median_ms=904.955 min_ms=904.385 max_ms=905.757 per_proof_ms=56.560
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=7 batch=64 threads=1 runs=3 median_ms=3283.072 min_ms=3279.845 max_ms=3285.587 per_proof_ms=51.298
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=7 batch=16 threads=16 runs=3 median_ms=1147.617 min_ms=1085.959 max_ms=1159.719 per_proof_ms=4.483
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=7 case=byte_first rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=7 case=byte_middle rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=7 case=byte_last rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=7 case=wrong_root rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=7 case=batch_one_bad rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=7 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=383 inputs=2 layers=7 phase=setup ms=1157.062
+DC_PHASE  leg=383 inputs=2 layers=7 phase=blinds ms=97306.795
+DC_PHASE  leg=383 inputs=2 layers=7 phase=prove ms=693226.911
+DC_PHASE  leg=383 inputs=2 layers=7 phase=verify ms=14946.433
+DC_PHASE  leg=383 inputs=2 layers=7 phase=allcores ms=3394.670
+DC_PHASE  leg=383 inputs=2 layers=7 phase=tamper ms=1519.064
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 5390.00s
+[log cut here: a second, unintended harness pass started at this point and was stopped; see NOTES.md]

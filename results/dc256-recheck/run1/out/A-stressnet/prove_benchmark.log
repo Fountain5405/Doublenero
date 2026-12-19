@@ -1,0 +1,190 @@
+warning: variant `InconsistentWitness` is never constructed
+   --> crypto/generalized-bulletproofs/src/inner_product.rs:101:3
+    |
+ 93 | pub(crate) enum IpProveError {
+    |                 ------------ variant in this enum
+...
+101 |   InconsistentWitness,
+    |   ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `IpProveError` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `generalized-bulletproofs` (lib) generated 1 warning
+warning: use of deprecated method `blake2::digest::generic_array::GenericArray::<T, N>::as_slice`: please upgrade to generic-array 1.x
+  --> crypto/helioselene/src/ciphersuite.rs:35:34
+   |
+35 |     uniform.copy_from_slice(hash.as_slice());
+   |                                  ^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `blake2::digest::generic_array::GenericArray::<T, N>::as_slice`: please upgrade to generic-array 1.x
+  --> crypto/helioselene/src/ciphersuite.rs:74:34
+   |
+74 |     uniform.copy_from_slice(hash.as_slice());
+   |                                  ^^^^^^^^
+
+warning: `helioselene` (lib) generated 2 warnings
+warning: value assigned to `mark` is never read
+   --> crypto/fcmps/src/lib.rs:799:7
+    |
+799 |       mark = std::time::Instant::now();
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `full-chain-membership-proofs` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.07s
+     Running unittests src/lib.rs (target/release/deps/full_chain_membership_proofs-6481c9e0cb7a9609)
+
+running 1 test
+test tests::prove_benchmark ... Output blinds took 1801ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2067ms to calculate
+Output blinds took 1805ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2044ms to calculate
+Output blinds took 1802ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2041ms to calculate
+Output blinds took 1802ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2040ms to calculate
+Output blinds took 1802ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2043ms to calculate
+Output blinds took 1803ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2044ms to calculate
+Output blinds took 1804ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2043ms to calculate
+Output blinds took 1803ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2043ms to calculate
+Output blinds took 1803ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2044ms to calculate
+Output blinds took 1802ms to calculate
+4 C1 branch blinds and 3 C2 branch blinds took 2043ms to calculate
+Sequentially proving for 10 1-input FCMPs with a set size of 218889236736 took an average of 4538ms each
+Output blinds took 1803ms to calculate
+Output blinds took 1803ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4090ms to calculate
+Output blinds took 1801ms to calculate
+Output blinds took 1802ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4087ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1803ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4088ms to calculate
+Output blinds took 1803ms to calculate
+Output blinds took 1801ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4088ms to calculate
+Output blinds took 1805ms to calculate
+Output blinds took 1803ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4086ms to calculate
+Output blinds took 1803ms to calculate
+Output blinds took 1803ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4089ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1803ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4094ms to calculate
+Output blinds took 1805ms to calculate
+Output blinds took 1804ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4094ms to calculate
+Output blinds took 1803ms to calculate
+Output blinds took 1807ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4092ms to calculate
+Output blinds took 1803ms to calculate
+Output blinds took 1803ms to calculate
+8 C1 branch blinds and 6 C2 branch blinds took 4094ms to calculate
+Sequentially proving for 10 2-input FCMPs with a set size of 218889236736 took an average of 9469ms each
+Output blinds took 1802ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1804ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6153ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1805ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6144ms to calculate
+Output blinds took 1802ms to calculate
+Output blinds took 1803ms to calculate
+Output blinds took 1803ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6147ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1803ms to calculate
+Output blinds took 1804ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6152ms to calculate
+Output blinds took 1801ms to calculate
+Output blinds took 1802ms to calculate
+Output blinds took 1801ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6134ms to calculate
+Output blinds took 1801ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1804ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6137ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1801ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6128ms to calculate
+Output blinds took 1802ms to calculate
+Output blinds took 1802ms to calculate
+Output blinds took 1802ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6137ms to calculate
+Output blinds took 1802ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1804ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6146ms to calculate
+Output blinds took 1806ms to calculate
+Output blinds took 1807ms to calculate
+Output blinds took 1803ms to calculate
+12 C1 branch blinds and 9 C2 branch blinds took 6144ms to calculate
+Sequentially proving for 10 3-input FCMPs with a set size of 218889236736 took an average of 14518ms each
+Output blinds took 1805ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1805ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 8199ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1805ms to calculate
+Output blinds took 1805ms to calculate
+Output blinds took 1803ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 8200ms to calculate
+Output blinds took 1805ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1805ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 8197ms to calculate
+Output blinds took 1806ms to calculate
+Output blinds took 1800ms to calculate
+Output blinds took 1802ms to calculate
+Output blinds took 1803ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 8197ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1803ms to calculate
+Output blinds took 1803ms to calculate
+Output blinds took 1804ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 8195ms to calculate
+Output blinds took 1806ms to calculate
+Output blinds took 1802ms to calculate
+Output blinds took 1802ms to calculate
+Output blinds took 1803ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 8199ms to calculate
+Output blinds took 1802ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1805ms to calculate
+Output blinds took 1804ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 8202ms to calculate
+Output blinds took 1803ms to calculate
+Output blinds took 1802ms to calculate
+Output blinds took 1803ms to calculate
+Output blinds took 1803ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 8192ms to calculate
+Output blinds took 1803ms to calculate
+Output blinds took 1803ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1803ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 8205ms to calculate
+Output blinds took 1801ms to calculate
+Output blinds took 1804ms to calculate
+Output blinds took 1802ms to calculate
+Output blinds took 1802ms to calculate
+16 C1 branch blinds and 12 C2 branch blinds took 8201ms to calculate
+Sequentially proving for 10 4-input FCMPs with a set size of 218889236736 took an average of 19077ms each
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 485.10s
+

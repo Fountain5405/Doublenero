@@ -1,0 +1,31 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 3c4dd97..a07f7d1 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -612,6 +612,26 @@ dependencies = [
+  "zeroize",
+ ]
+ 
++[[package]]
++name = "helioselene383"
++version = "0.1.0"
++dependencies = [
++ "blake2",
++ "ciphersuite",
++ "crypto-bigint",
++ "dalek-ff-group 0.5.0",
++ "ec-divisors",
++ "ff",
++ "ff-group-tests",
++ "group",
++ "hex",
++ "rand_core",
++ "std-shims",
++ "subtle",
++ "tap",
++ "zeroize",
++]
++
+ [[package]]
+ name = "hex"
+ version = "0.4.3"

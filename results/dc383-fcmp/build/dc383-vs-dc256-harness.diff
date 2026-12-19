@@ -1,0 +1,99 @@
+diff --git a/crypto/fcmps/src/dc_measure.rs b/crypto/fcmps/src/dc_measure.rs
+index a8ebcdc..f8a1839 100644
+--- a/crypto/fcmps/src/dc_measure.rs
++++ b/crypto/fcmps/src/dc_measure.rs
+@@ -8,7 +8,7 @@ use std::{sync::Barrier, time::Instant};
+ use rand_core::OsRng;
+ 
+ use ciphersuite::Ciphersuite;
+-use helioselene::{Selene, Helios};
++use helioselene383::{Selene383, Helios383};
+ 
+ use crate::{
+   tests::{MoneroCurves, random_params, random_paths, random_output_blinds, blind_branches},
+@@ -17,9 +17,12 @@ use crate::{
+ 
+ // Everything that names a curve is here.
+ type Curves = MoneroCurves;
+-type C1 = Selene;
+-type C2 = Helios;
+-const LEG: usize = 256;
++type C1 = Selene383;
++type C2 = Helios383;
++const LEG: usize = 383;
++// Bytes per proof element, and of the root-blind proof of knowledge
++const ELEMENT: usize = 48;
++const POK: usize = 96;
+ 
+ // The protocol, and every run count, in one place.
+ const PROTOCOL: &str = "study";
+@@ -295,7 +298,7 @@ fn dc_fcmp() {
+     eprintln!(
+       "DC_SIZE   leg={LEG} part=fcmp inputs={n} layers={layers} bytes={bytes} \
+        formula_bytes={formula} elements={}",
+-      (bytes - 64) / 32
++      (bytes - POK) / ELEMENT
+     );
+ 
+     // DC_PROVE
+@@ -418,6 +421,31 @@ fn dc_fcmp() {
+       tamper(n, layers, "wrong_root", rejected);
+     }
+ 
++    // 383-bit leg only (PORT-SPEC 3.4): an honest 2-input, 8-layer proof with its inputs swapped
++    if (n, layers) == (2, 8) {
++      let swapped = first.inputs.iter().rev().copied().collect::<Vec<_>>();
++      let mut verifier_1 = generalized_bulletproofs::Generators::batch_verifier();
++      let mut verifier_2 = generalized_bulletproofs::Generators::batch_verifier();
++      let rejected = match first.proof.verify(
++        &mut OsRng,
++        &mut verifier_1,
++        &mut verifier_2,
++        &params,
++        root,
++        layers,
++        &swapped,
++      ) {
++        Err(_) => true,
++        Ok(()) => {
++          let valid_1 = params.curve_1_generators.verify(verifier_1);
++          let valid_2 = params.curve_2_generators.verify(verifier_2);
++          !(valid_1 && valid_2)
++        }
++      };
++      assert!(rejected, "a proof verified with its inputs swapped");
++      tamper(n, layers, "swapped_inputs", rejected);
++    }
++
+     // A batch of 16 whose ninth proof has its middle byte flipped
+     {
+       let altered = flip(&cases[8 % cases.len()].bytes, bytes / 2);
+@@ -442,3 +470,28 @@ fn dc_fcmp() {
+     }
+   }
+ }
++
++// 383-bit leg only (PORT-SPEC decision 5): real multiplication counts for 1 input at layers 1 to 8,
++// beside upstream's row formula
++#[test]
++#[ignore]
++fn dc_rows_1_input() {
++  let (G, T, U, V, params) = random_params(1);
++  for layers in 1 ..= 8 {
++    let (paths, _root) = random_paths(&params, layers, 1);
++    let branches = Branches::new(paths).unwrap();
++    let blinded = blind_branches(&params, branches, vec![random_output_blinds(G, T, U, V)]);
++    Fcmp::<Curves>::prove(&mut OsRng, &params, blinded).unwrap();
++    let [c1_muls, c2_muls, c1_vcs, c2_vcs] =
++      core::array::from_fn::<usize, 4, _>(|i| MEASURED_ROWS[i].load(Relaxed));
++    let (c1_padded, c2_padded) = Fcmp::<Curves>::ipa_rows(1, layers);
++    assert!(c1_muls <= c1_padded && c2_muls <= c2_padded);
++    let c1_formula = C1_LEAVES_ROWS_PER_INPUT + (((layers - 1) / 2) * C1_BRANCH_ROWS_PER_INPUT);
++    let c2_formula = (layers / 2) * C2_ROWS_PER_INPUT_PER_LAYER;
++    eprintln!(
++      "DC_ROWS   leg={LEG} inputs=1 layers={layers} c1_muls={c1_muls} c2_muls={c2_muls} \
++       c1_padded={c1_padded} c2_padded={c2_padded} c1_commitments={c1_vcs} \
++       c2_commitments={c2_vcs} c1_formula={c1_formula} c2_formula={c2_formula}"
++    );
++  }
++}

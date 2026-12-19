@@ -1,0 +1,6 @@
+Files in which home-folder paths were replaced by <home> (tools/stage_lab.py):
+none
+
+Edited by hand: run-recheck.sh (the machine name in the comment on line 3 replaced by "the timing machine").
+Not copied: oxide-A.tgz, oxide-C.tgz (upstream source at the two revisions), vendor-kit.tgz, vendor-sn.tgz
+(vendored crates). SHA256SUMS still lists them.

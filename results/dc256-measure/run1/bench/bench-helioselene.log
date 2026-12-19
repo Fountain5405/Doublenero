@@ -1,0 +1,14 @@
+    Finished `bench` profile [optimized] target(s) in 0.04s
+     Running benches/helioselene.rs (target/release/deps/helioselene-e38001eceaa2893c)
+Selene Point add        took   2929041609 ticks
+Selene Point add        took          752 milliseconds
+helioselene mul         took   3515020860 ticks
+helioselene mul         took          902 milliseconds
+helioselene invert      took   3790313904 ticks
+helioselene invert      took          973 milliseconds
+Selene Point from_bytes took   2444788671 ticks
+Selene Point from_bytes took          628 milliseconds
+helioselene add         took   3515144568 ticks
+helioselene add         took          903 milliseconds
+helioselene sub         took   3515427747 ticks
+helioselene sub         took          903 milliseconds

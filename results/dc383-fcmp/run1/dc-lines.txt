@@ -1,0 +1,127 @@
+DC_INFO   leg=383 rustc=rustc_1.99.1_(58cf8f9c3_2026-10-13) profile=release commit=676a83a1cdcc cores=6 protocol=study debug_assertions=false opt_level=3
+DC_PHASE  leg=383 inputs=2 layers=8 phase=prove_tapes ms=5.275
+DC_PHASE  leg=383 inputs=2 layers=8 phase=prove_commit ms=190661.325
+DC_PHASE  leg=383 inputs=2 layers=8 phase=prove_circuit ms=31.046
+DC_PHASE  leg=383 inputs=2 layers=8 phase=prove_c1 ms=35754.930
+DC_PHASE  leg=383 inputs=2 layers=8 phase=prove_c2 ms=15737.309
+DC_ROWS   leg=383 inputs=2 layers=8 c1_muls=506 c2_muls=256 c1_padded=512 c2_padded=256 c1_commitments=31 c2_commitments=31
+DC_SIZE   leg=383 part=fcmp inputs=2 layers=8 bytes=14880 formula_bytes=14880 elements=308
+DC_PROVE  leg=383 part=fcmp inputs=2 layers=8 runs=3 blinds_median_ms=35213.070 median_ms=242277.962 min_ms=242192.786 max_ms=242294.315
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=8 batch=1 threads=1 runs=9 median_ms=165.631 min_ms=165.536 max_ms=166.089 per_proof_ms=165.631
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=8 batch=4 threads=1 runs=3 median_ms=328.648 min_ms=328.451 max_ms=328.688 per_proof_ms=82.162
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=8 batch=16 threads=1 runs=3 median_ms=981.196 min_ms=981.086 max_ms=981.483 per_proof_ms=61.325
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=8 batch=64 threads=1 runs=3 median_ms=3591.854 min_ms=3591.344 max_ms=3592.430 per_proof_ms=56.123
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=8 batch=16 threads=6 runs=3 median_ms=998.171 min_ms=997.635 max_ms=1006.431 per_proof_ms=10.398
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=8 case=byte_first rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=8 case=byte_middle rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=8 case=byte_last rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=8 case=wrong_root rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=8 case=swapped_inputs rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=8 case=batch_one_bad rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=8 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=383 inputs=2 layers=8 phase=setup ms=2822.880
+DC_PHASE  leg=383 inputs=2 layers=8 phase=blinds ms=105635.192
+DC_PHASE  leg=383 inputs=2 layers=8 phase=prove ms=726765.063
+DC_PHASE  leg=383 inputs=2 layers=8 phase=verify ms=16197.437
+DC_PHASE  leg=383 inputs=2 layers=8 phase=allcores ms=3003.283
+DC_PHASE  leg=383 inputs=2 layers=8 phase=tamper ms=1500.004
+DC_ROWS   leg=383 inputs=1 layers=8 c1_muls=253 c2_muls=128 c1_padded=256 c2_padded=128 c1_commitments=27 c2_commitments=28
+DC_SIZE   leg=383 part=fcmp inputs=1 layers=8 bytes=13344 formula_bytes=13344 elements=276
+DC_PROVE  leg=383 part=fcmp inputs=1 layers=8 runs=3 blinds_median_ms=17600.774 median_ms=61156.400 min_ms=61151.956 max_ms=61162.206
+DC_VERIFY leg=383 part=fcmp inputs=1 layers=8 batch=1 threads=1 runs=9 median_ms=109.521 min_ms=109.486 max_ms=109.744 per_proof_ms=109.521
+DC_VERIFY leg=383 part=fcmp inputs=1 layers=8 batch=4 threads=1 runs=3 median_ms=229.867 min_ms=229.805 max_ms=229.885 per_proof_ms=57.467
+DC_VERIFY leg=383 part=fcmp inputs=1 layers=8 batch=16 threads=1 runs=3 median_ms=711.323 min_ms=711.307 max_ms=711.508 per_proof_ms=44.458
+DC_VERIFY leg=383 part=fcmp inputs=1 layers=8 batch=64 threads=1 runs=3 median_ms=2639.565 min_ms=2638.670 max_ms=2639.811 per_proof_ms=41.243
+DC_VERIFY leg=383 part=fcmp inputs=1 layers=8 batch=16 threads=6 runs=3 median_ms=715.425 min_ms=715.367 max_ms=716.629 per_proof_ms=7.452
+DC_TAMPER leg=383 part=fcmp inputs=1 layers=8 case=byte_first rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=1 layers=8 case=byte_middle rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=1 layers=8 case=byte_last rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=1 layers=8 case=wrong_root rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=1 layers=8 case=batch_one_bad rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=1 layers=8 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=383 inputs=1 layers=8 phase=setup ms=0.220
+DC_PHASE  leg=383 inputs=1 layers=8 phase=blinds ms=52806.228
+DC_PHASE  leg=383 inputs=1 layers=8 phase=prove ms=183470.562
+DC_PHASE  leg=383 inputs=1 layers=8 phase=verify ms=11727.939
+DC_PHASE  leg=383 inputs=1 layers=8 phase=allcores ms=2148.205
+DC_PHASE  leg=383 inputs=1 layers=8 phase=tamper ms=657.031
+DC_ROWS   leg=383 inputs=4 layers=8 c1_muls=1012 c2_muls=512 c1_padded=1024 c2_padded=512 c1_commitments=39 c2_commitments=37
+DC_SIZE   leg=383 part=fcmp inputs=4 layers=8 bytes=17760 formula_bytes=17760 elements=368
+DC_PROVE  leg=383 part=fcmp inputs=4 layers=8 runs=2 blinds_median_ms=70422.544 median_ms=598873.488 min_ms=598632.762 max_ms=598873.488
+DC_VERIFY leg=383 part=fcmp inputs=4 layers=8 batch=1 threads=1 runs=9 median_ms=278.544 min_ms=278.453 max_ms=279.659 per_proof_ms=278.544
+DC_VERIFY leg=383 part=fcmp inputs=4 layers=8 batch=4 threads=1 runs=3 median_ms=528.179 min_ms=528.064 max_ms=528.193 per_proof_ms=132.045
+DC_VERIFY leg=383 part=fcmp inputs=4 layers=8 batch=16 threads=1 runs=3 median_ms=1526.458 min_ms=1526.445 max_ms=1526.540 per_proof_ms=95.404
+DC_VERIFY leg=383 part=fcmp inputs=4 layers=8 batch=64 threads=1 runs=3 median_ms=5528.625 min_ms=5527.466 max_ms=5528.846 per_proof_ms=86.385
+DC_VERIFY leg=383 part=fcmp inputs=4 layers=8 batch=16 threads=6 runs=3 median_ms=1572.182 min_ms=1571.579 max_ms=1574.678 per_proof_ms=16.377
+DC_TAMPER leg=383 part=fcmp inputs=4 layers=8 case=byte_first rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=4 layers=8 case=byte_middle rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=4 layers=8 case=byte_last rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=4 layers=8 case=wrong_root rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=4 layers=8 case=batch_one_bad rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=4 layers=8 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=383 inputs=4 layers=8 phase=setup ms=0.575
+DC_PHASE  leg=383 inputs=4 layers=8 phase=blinds ms=140841.115
+DC_PHASE  leg=383 inputs=4 layers=8 phase=prove ms=1197506.250
+DC_PHASE  leg=383 inputs=4 layers=8 phase=verify ms=25257.407
+DC_PHASE  leg=383 inputs=4 layers=8 phase=allcores ms=4719.218
+DC_PHASE  leg=383 inputs=4 layers=8 phase=tamper ms=2646.500
+DC_ROWS   leg=383 inputs=8 layers=8 c1_muls=2024 c2_muls=1024 c1_padded=2048 c2_padded=1024 c1_commitments=55 c2_commitments=49
+DC_SIZE   leg=383 part=fcmp inputs=8 layers=8 bytes=23328 formula_bytes=23328 elements=484
+DC_PROVE  leg=383 part=fcmp inputs=8 layers=8 runs=1 blinds_median_ms=140738.327 median_ms=1195178.410 min_ms=1195178.410 max_ms=1195178.410
+DC_VERIFY leg=383 part=fcmp inputs=8 layers=8 batch=1 threads=1 runs=9 median_ms=509.019 min_ms=508.803 max_ms=510.327 per_proof_ms=509.019
+DC_VERIFY leg=383 part=fcmp inputs=8 layers=8 batch=4 threads=1 runs=3 median_ms=947.561 min_ms=947.538 max_ms=948.145 per_proof_ms=236.890
+DC_VERIFY leg=383 part=fcmp inputs=8 layers=8 batch=16 threads=1 runs=3 median_ms=2701.820 min_ms=2700.733 max_ms=2703.541 per_proof_ms=168.864
+DC_VERIFY leg=383 part=fcmp inputs=8 layers=8 batch=64 threads=1 runs=3 median_ms=9722.437 min_ms=9720.844 max_ms=9727.098 per_proof_ms=151.913
+DC_VERIFY leg=383 part=fcmp inputs=8 layers=8 batch=16 threads=6 runs=3 median_ms=2768.929 min_ms=2768.666 max_ms=2776.341 per_proof_ms=28.843
+DC_TAMPER leg=383 part=fcmp inputs=8 layers=8 case=byte_first rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=8 layers=8 case=byte_middle rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=8 layers=8 case=byte_last rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=8 layers=8 case=wrong_root rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=8 layers=8 case=batch_one_bad rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=8 layers=8 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=383 inputs=8 layers=8 phase=setup ms=0.541
+DC_PHASE  leg=383 inputs=8 layers=8 phase=blinds ms=140738.327
+DC_PHASE  leg=383 inputs=8 layers=8 phase=prove ms=1195178.410
+DC_PHASE  leg=383 inputs=8 layers=8 phase=verify ms=44702.463
+DC_PHASE  leg=383 inputs=8 layers=8 phase=allcores ms=8314.781
+DC_PHASE  leg=383 inputs=8 layers=8 phase=tamper ms=4737.649
+DC_ROWS   leg=383 inputs=2 layers=6 c1_muls=402 c2_muls=192 c1_padded=512 c2_padded=256 c1_commitments=26 c2_commitments=23
+DC_SIZE   leg=383 part=fcmp inputs=2 layers=6 bytes=12384 formula_bytes=12384 elements=256
+DC_PROVE  leg=383 part=fcmp inputs=2 layers=6 runs=3 blinds_median_ms=29316.910 median_ms=205668.358 min_ms=205642.520 max_ms=205877.432
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=6 batch=1 threads=1 runs=9 median_ms=157.287 min_ms=157.185 max_ms=157.657 per_proof_ms=157.287
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=6 batch=4 threads=1 runs=3 median_ms=294.099 min_ms=293.934 max_ms=294.151 per_proof_ms=73.525
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=6 batch=16 threads=1 runs=3 median_ms=841.589 min_ms=841.259 max_ms=841.814 per_proof_ms=52.599
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=6 batch=64 threads=1 runs=3 median_ms=3030.494 min_ms=3030.172 max_ms=3031.057 per_proof_ms=47.351
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=6 batch=16 threads=6 runs=3 median_ms=860.754 min_ms=860.417 max_ms=864.171 per_proof_ms=8.966
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=6 case=byte_first rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=6 case=byte_middle rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=6 case=byte_last rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=6 case=wrong_root rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=6 case=batch_one_bad rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=6 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=383 inputs=2 layers=6 phase=setup ms=1030.558
+DC_PHASE  leg=383 inputs=2 layers=6 phase=blinds ms=87943.590
+DC_PHASE  leg=383 inputs=2 layers=6 phase=prove ms=617188.310
+DC_PHASE  leg=383 inputs=2 layers=6 phase=verify ms=13914.743
+DC_PHASE  leg=383 inputs=2 layers=6 phase=allcores ms=2586.171
+DC_PHASE  leg=383 inputs=2 layers=6 phase=tamper ms=608.751
+DC_ROWS   leg=383 inputs=2 layers=7 c1_muls=506 c2_muls=192 c1_padded=512 c2_padded=256 c1_commitments=30 c2_commitments=24
+DC_SIZE   leg=383 part=fcmp inputs=2 layers=7 bytes=13344 formula_bytes=13344 elements=276
+DC_PROVE  leg=383 part=fcmp inputs=2 layers=7 runs=3 blinds_median_ms=32272.461 median_ms=230727.111 min_ms=230716.010 max_ms=230746.015
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=7 batch=1 threads=1 runs=9 median_ms=160.627 min_ms=160.551 max_ms=161.068 per_proof_ms=160.627
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=7 batch=4 threads=1 runs=3 median_ms=308.508 min_ms=308.397 max_ms=308.562 per_proof_ms=77.127
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=7 batch=16 threads=1 runs=3 median_ms=900.231 min_ms=900.130 max_ms=900.411 per_proof_ms=56.264
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=7 batch=64 threads=1 runs=3 median_ms=3267.077 min_ms=3264.936 max_ms=3268.553 per_proof_ms=51.048
+DC_VERIFY leg=383 part=fcmp inputs=2 layers=7 batch=16 threads=6 runs=3 median_ms=915.763 min_ms=915.439 max_ms=922.041 per_proof_ms=9.539
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=7 case=byte_first rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=7 case=byte_middle rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=7 case=byte_last rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=7 case=wrong_root rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=7 case=batch_one_bad rejected=true
+DC_TAMPER leg=383 part=fcmp inputs=2 layers=7 case=empty_batch_is_not_a_pass rejected=true
+DC_PHASE  leg=383 inputs=2 layers=7 phase=setup ms=1148.150
+DC_PHASE  leg=383 inputs=2 layers=7 phase=blinds ms=96810.380
+DC_PHASE  leg=383 inputs=2 layers=7 phase=prove ms=692189.135
+DC_PHASE  leg=383 inputs=2 layers=7 phase=verify ms=14873.269
+DC_PHASE  leg=383 inputs=2 layers=7 phase=allcores ms=2754.069
+DC_PHASE  leg=383 inputs=2 layers=7 phase=tamper ms=1544.071

@@ -1,0 +1,405 @@
+--- dc-measure.patch	2026-12-19 02:48:07.769266015 +0000
++++ harness-A.patch	2026-12-19 02:48:06.250259049 +0000
+@@ -1,15 +1,15 @@
+ diff --git a/crypto/fcmps/src/dc_measure.rs b/crypto/fcmps/src/dc_measure.rs
+ new file mode 100644
+-index 0000000..a8ebcdc
++index 0000000..71f606a
+ --- /dev/null
+ +++ b/crypto/fcmps/src/dc_measure.rs
+-@@ -0,0 +1,444 @@
++@@ -0,0 +1,410 @@
+ +// Measurement harness for the full-chain membership proof (test only, all tests `#[ignore]`).
+ +// Output: one `DC_*` line per result on stderr. Run with
+ +//   cargo test --release --offline -p full-chain-membership-proofs \
+ +//     dc_measure -- --ignored --nocapture --test-threads=1
+ +use core::sync::atomic::Ordering::Relaxed;
+-+use std::{sync::Barrier, time::Instant};
+++use std::time::Instant;
+ +
+ +use rand_core::OsRng;
+ +
+@@ -28,16 +28,12 @@
+ +const LEG: usize = 256;
+ +
+ +// The protocol, and every run count, in one place.
+-+const PROTOCOL: &str = "study";
+++const PROTOCOL: &str = "short";
+ +// (inputs, layers, distinct proofs); also the DC_PROVE runs. The 2-input, 8-layer config comes
+ +// first: it is the sanity gate (7,872 bytes, 506 C1 muls). Batches cycle through the proofs.
+-+const CONFIGS: &[(usize, usize, usize)] =
+-+  &[(2, 8, 3), (1, 8, 3), (4, 8, 2), (8, 8, 1), (2, 6, 3), (2, 7, 3)];
+++const CONFIGS: &[(usize, usize, usize)] = &[(1, 8, 3), (2, 8, 3)];
+ +// Single-thread (batch, runs)
+-+const VERIFY: &[(usize, usize)] = &[(1, 9), (4, 3), (16, 3), (64, 3)];
+-+// All-cores: every thread verifies a batch of ALLCORES_BATCH, ALLCORES_RUNS times
+-+const ALLCORES_BATCH: usize = 16;
+-+const ALLCORES_RUNS: usize = 3;
+++const VERIFY: &[(usize, usize)] = &[(1, 9), (64, 3)];
+ +const MAX_INPUTS: usize = 8;
+ +
+ +// The release profile's opt-level from the workspace manifest (default 3); `cargo test --release`
+@@ -198,6 +194,7 @@
+ +#[ignore]
+ +fn dc_fcmp() {
+ +  let cores = physical_cores();
+++  let cell = std::env::var("DC_CELL").unwrap_or_else(|_| "unset".to_string());
+ +  let rustc = std::process::Command::new("rustc")
+ +    .arg("-V")
+ +    .output()
+@@ -205,7 +202,7 @@
+ +    .unwrap_or_else(|_| "unknown".to_string());
+ +  eprintln!(
+ +    "DC_INFO   leg={LEG} rustc={rustc} profile=release commit=676a83a1cdcc cores={cores} \
+-+     protocol={PROTOCOL} debug_assertions={} opt_level={}",
+++     protocol={PROTOCOL} cell={cell} debug_assertions={} opt_level={}",
+ +    cfg!(debug_assertions),
+ +    opt_level()
+ +  );
+@@ -332,36 +329,6 @@
+ +    }
+ +    let verify_ms = ms(verify_start.elapsed());
+ +
+-+    // DC_VERIFY, all physical cores, each doing a batch at the same moment
+-+    let allcores_start = Instant::now();
+-+    {
+-+      let mut times = vec![];
+-+      for _ in 0 .. ALLCORES_RUNS {
+-+        let barrier = Barrier::new(cores + 1);
+-+        let time = std::thread::scope(|scope| {
+-+          let handles = (0 .. cores)
+-+            .map(|_| {
+-+              scope.spawn(|| {
+-+                barrier.wait();
+-+                run_batch(&params, layers, root, &cases, ALLCORES_BATCH, None)
+-+              })
+-+            })
+-+            .collect::<Vec<_>>();
+-+          barrier.wait();
+-+          let start = Instant::now();
+-+          let results = handles.into_iter().map(|h| h.join().unwrap()).collect::<Vec<_>>();
+-+          let elapsed = ms(start.elapsed());
+-+          for (_, queued, ok) in results {
+-+            assert!(ok, "an honest batch did not verify");
+-+            counts_ok &= queued == ALLCORES_BATCH;
+-+          }
+-+          elapsed
+-+        });
+-+        times.push(time);
+-+      }
+-+      print_verify(n, layers, ALLCORES_BATCH, cores, &times);
+-+    }
+-+    let allcores_ms = ms(allcores_start.elapsed());
+ +
+ +    // DC_TAMPER
+ +    let tamper_start = Instant::now();
+@@ -441,7 +408,6 @@
+ +      ("blinds", blinds_total),
+ +      ("prove", prove_total),
+ +      ("verify", verify_ms),
+-+      ("allcores", allcores_ms),
+ +      ("tamper", tamper_ms),
+ +    ] {
+ +      phase(n, layers, name, millis);
+@@ -645,301 +611,3 @@
+    params: &FcmpParams<MoneroCurves>,
+    branches: Branches<MoneroCurves>,
+    output_blinds: Vec<OutputBlinds<<Ed25519 as Ciphersuite>::G>>,
+-diff --git a/monero-oxide/ringct/bulletproofs/src/tests/dc_measure.rs b/monero-oxide/ringct/bulletproofs/src/tests/dc_measure.rs
+-new file mode 100644
+-index 0000000..1a2534e
+---- /dev/null
+-+++ b/monero-oxide/ringct/bulletproofs/src/tests/dc_measure.rs
+-@@ -0,0 +1,113 @@
+-+// Measurement harness for the Bulletproofs+ range proof (test only, all tests `#[ignore]`). One
+-+// `DC_*` line per result on stderr.
+-+use std::time::Instant;
+-+
+-+use rand_core::{RngCore as _, OsRng};
+-+
+-+use monero_ed25519::{Scalar, Commitment, CompressedPoint};
+-+use crate::{batch_verifier::BatchVerifier, Bulletproof};
+-+
+-+const LEG: usize = 256;
+-+const OUTPUTS: usize = 2;
+-+// 2 outputs: 6 fixed elements plus 2 * log2(64 * 2) cross terms, 32 bytes each, plus the one-byte
+-+// length prefixes the encoding puts on L and R
+-+const FORMULA_BYTES: usize = 32 * (2 * 7 + 6) + 2;
+-+// Run counts: proofs (also the DC_PROVE runs), and (batch, runs) pairs for verification
+-+const PROOFS: usize = 5;
+-+const VERIFY_BATCHES: [(usize, usize); 3] = [(1, 15), (16, 5), (64, 5)];
+-+
+-+fn ms(d: core::time::Duration) -> f64 {
+-+  d.as_secs_f64() * 1000.0
+-+}
+-+
+-+fn stats(v: &[f64]) -> (f64, f64, f64) {
+-+  let mut sorted = v.to_vec();
+-+  sorted.sort_by(|a, b| a.partial_cmp(b).unwrap());
+-+  (sorted[sorted.len() / 2], sorted[0], sorted[sorted.len() - 1])
+-+}
+-+
+-+struct Case {
+-+  proof: Bulletproof,
+-+  commitments: Vec<CompressedPoint>,
+-+}
+-+
+-+fn batch_ok(cases: &[&Case], batch: usize) -> bool {
+-+  let mut verifier = BatchVerifier::new();
+-+  for i in 0 .. batch {
+-+    let case = cases[i % cases.len()];
+-+    if !case.proof.batch_verify(&mut OsRng, &mut verifier, &case.commitments) {
+-+      return false;
+-+    }
+-+  }
+-+  verifier.verify()
+-+}
+-+
+-+#[test]
+-+#[ignore]
+-+fn dc_bpplus() {
+-+  let mut cases = vec![];
+-+  let mut prove_times = vec![];
+-+  for _ in 0 .. PROOFS {
+-+    let commitments = (0 .. OUTPUTS)
+-+      .map(|_| Commitment::new(Scalar::random(&mut OsRng), OsRng.next_u64()))
+-+      .collect::<Vec<_>>();
+-+    let points = commitments.iter().map(|c| c.commit().compress()).collect::<Vec<_>>();
+-+    let start = Instant::now();
+-+    let proof = Bulletproof::prove_plus(&mut OsRng, commitments).unwrap();
+-+    prove_times.push(ms(start.elapsed()));
+-+    cases.push(Case { proof, commitments: points });
+-+  }
+-+  let (med, min, max) = stats(&prove_times);
+-+  eprintln!(
+-+    "DC_PROVE  leg={LEG} part=bpplus inputs={OUTPUTS} layers=0 runs={PROOFS} blinds_median_ms=0 \
+-+     median_ms={med:.3} min_ms={min:.3} max_ms={max:.3}"
+-+  );
+-+
+-+  let bytes = cases[0].proof.serialize();
+-+  assert_eq!(bytes.len(), FORMULA_BYTES);
+-+  eprintln!(
+-+    "DC_SIZE   leg={LEG} part=bpplus inputs={OUTPUTS} layers=0 bytes={} \
+-+     formula_bytes={FORMULA_BYTES} elements={}",
+-+    bytes.len(),
+-+    bytes.len() / 32
+-+  );
+-+
+-+  let refs = cases.iter().collect::<Vec<_>>();
+-+  for case in &cases {
+-+    assert!(case.proof.verify(&mut OsRng, &case.commitments));
+-+  }
+-+  for (batch, runs) in VERIFY_BATCHES {
+-+    let mut times = vec![];
+-+    for _ in 0 .. runs {
+-+      let start = Instant::now();
+-+      let ok = batch_ok(&refs, batch);
+-+      times.push(ms(start.elapsed()));
+-+      assert!(ok, "honest bulletproofs+ did not verify");
+-+    }
+-+    let (med, min, max) = stats(&times);
+-+    eprintln!(
+-+      "DC_VERIFY leg={LEG} part=bpplus inputs={OUTPUTS} layers=0 batch={batch} threads=1 \
+-+       runs={runs} median_ms={med:.3} min_ms={min:.3} max_ms={max:.3} per_proof_ms={:.3}",
+-+      med / (batch as f64)
+-+    );
+-+  }
+-+
+-+  // Flip a bit in the middle byte, read it back, verify both ways
+-+  let mut altered = bytes.clone();
+-+  altered[bytes.len() / 2] ^= 1;
+-+  let rejected = match Bulletproof::read_plus(&mut altered.as_slice()) {
+-+    Err(_) => true,
+-+    Ok(proof) => {
+-+      let single = proof.verify(&mut OsRng, &cases[0].commitments);
+-+      let mut verifier = BatchVerifier::new();
+-+      let batched = proof.batch_verify(&mut OsRng, &mut verifier, &cases[0].commitments) &&
+-+        verifier.verify();
+-+      !single && !batched
+-+    }
+-+  };
+-+  assert!(rejected, "a tampered bulletproofs+ was accepted");
+-+  eprintln!(
+-+    "DC_TAMPER leg={LEG} part=bpplus inputs={OUTPUTS} layers=0 case=byte_middle \
+-+     rejected={rejected}"
+-+  );
+-+}
+-diff --git a/monero-oxide/ringct/bulletproofs/src/tests/mod.rs b/monero-oxide/ringct/bulletproofs/src/tests/mod.rs
+-index fadfdec..de2423e 100644
+---- a/monero-oxide/ringct/bulletproofs/src/tests/mod.rs
+-+++ b/monero-oxide/ringct/bulletproofs/src/tests/mod.rs
+-@@ -5,6 +5,7 @@ use crate::{batch_verifier::BatchVerifier, Bulletproof, BulletproofError};
+- 
+- mod original;
+- mod plus;
+-+mod dc_measure;
+- 
+- macro_rules! bulletproofs_tests {
+-   ($name: ident, $max: ident, $plus: literal) => {
+-diff --git a/monero-oxide/ringct/fcmp++/src/tests/dc_measure.rs b/monero-oxide/ringct/fcmp++/src/tests/dc_measure.rs
+-new file mode 100644
+-index 0000000..f9d084e
+---- /dev/null
+-+++ b/monero-oxide/ringct/fcmp++/src/tests/dc_measure.rs
+-@@ -0,0 +1,151 @@
+-+// Measurement harness for the spend authorisation and key image proof (test only, all tests
+-+// `#[ignore]`). One `DC_*` line per result on stderr.
+-+use std::time::Instant;
+-+
+-+use rand_core::OsRng;
+-+
+-+use multiexp::BatchVerifier;
+-+use ciphersuite::group::Group as _;
+-+use dalek_ff_group::{Scalar, EdwardsPoint, Ed25519};
+-+use ciphersuite::Ciphersuite;
+-+
+-+use crate::{T, Input, Output, sal::*};
+-+
+-+// Everything that names a curve is here.
+-+type Leaf = Ed25519;
+-+type Point = EdwardsPoint;
+-+const LEG: usize = 256;
+-+const PROOF_BYTES: usize = 12 * 32;
+-+
+-+// Run counts: proving runs, and (batch, runs) pairs for verification
+-+const RUNS: usize = 5;
+-+const VERIFY_BATCHES: [(usize, usize); 3] = [(1, 15), (16, 5), (64, 5)];
+-+const SIZES: [usize; 4] = [1, 2, 4, 8];
+-+
+-+fn ms(d: core::time::Duration) -> f64 {
+-+  d.as_secs_f64() * 1000.0
+-+}
+-+
+-+fn stats(v: &[f64]) -> (f64, f64, f64) {
+-+  let mut sorted = v.to_vec();
+-+  sorted.sort_by(|a, b| a.partial_cmp(b).unwrap());
+-+  (sorted[sorted.len() / 2], sorted[0], sorted[sorted.len() - 1])
+-+}
+-+
+-+struct Item {
+-+  opening: OpenedInputTuple,
+-+  input: Input,
+-+  L: <Leaf as Ciphersuite>::G,
+-+}
+-+
+-+fn item() -> Item {
+-+  let x = Scalar::random(&mut OsRng);
+-+  let y = Scalar::random(&mut OsRng);
+-+  let O = (Point::generator() * x) + (*T * y);
+-+  let I = Point::random(&mut OsRng);
+-+  let C = Point::random(&mut OsRng);
+-+  let L = I * x;
+-+  let rerandomized = RerandomizedOutput::new(&mut OsRng, Output::new(O, I, C).unwrap());
+-+  let opening = OpenedInputTuple::open(&rerandomized, &x, &y).unwrap();
+-+  Item { input: rerandomized.input(), opening, L }
+-+}
+-+
+-+// One transaction's worth: n inputs with their proofs
+-+struct Tx {
+-+  items: Vec<Item>,
+-+  proofs: Vec<SpendAuthAndLinkability>,
+-+}
+-+
+-+// Queue every proof of `batch` transactions (cycling through `txs`) and run the final check
+-+fn verify_txs(txs: &[Tx], batch: usize, replace: Option<&[SpendAuthAndLinkability]>) -> bool {
+-+  let n = txs[0].items.len();
+-+  let mut verifier = BatchVerifier::new(batch * n * 4);
+-+  for i in 0 .. batch {
+-+    let tx = &txs[i % txs.len()];
+-+    let proofs = match (i, replace) {
+-+      (0, Some(replacement)) => replacement,
+-+      _ => &tx.proofs,
+-+    };
+-+    for (item, proof) in tx.items.iter().zip(proofs) {
+-+      if proof.verify(&mut OsRng, &mut verifier, [0; 32], &item.input, item.L).is_err() {
+-+        return false;
+-+      }
+-+    }
+-+  }
+-+  verifier.verify_vartime()
+-+}
+-+
+-+#[test]
+-+#[ignore]
+-+fn dc_sal() {
+-+  for n in SIZES {
+-+    // 5 transactions of n inputs each, proving timed
+-+    let mut txs = vec![];
+-+    let mut prove_times = vec![];
+-+    for _ in 0 .. RUNS {
+-+      let items = (0 .. n).map(|_| item()).collect::<Vec<_>>();
+-+      let start = Instant::now();
+-+      let proofs = items
+-+        .iter()
+-+        .map(|item| {
+-+          let (L, proof) = SpendAuthAndLinkability::prove(&mut OsRng, [0; 32], &item.opening);
+-+          assert_eq!(L, item.L);
+-+          proof
+-+        })
+-+        .collect::<Vec<_>>();
+-+      prove_times.push(ms(start.elapsed()));
+-+      txs.push(Tx { items, proofs });
+-+    }
+-+    let (med, min, max) = stats(&prove_times);
+-+    eprintln!(
+-+      "DC_PROVE  leg={LEG} part=sal inputs={n} layers=0 runs={RUNS} blinds_median_ms=0 \
+-+       median_ms={med:.3} min_ms={min:.3} max_ms={max:.3}"
+-+    );
+-+
+-+    let mut bytes = vec![];
+-+    for proof in &txs[0].proofs {
+-+      proof.write(&mut bytes).unwrap();
+-+    }
+-+    assert_eq!(bytes.len(), n * PROOF_BYTES);
+-+    eprintln!(
+-+      "DC_SIZE   leg={LEG} part=sal inputs={n} layers=0 bytes={} formula_bytes={} elements={}",
+-+      bytes.len(),
+-+      n * PROOF_BYTES,
+-+      bytes.len() / 32
+-+    );
+-+
+-+    for (batch, runs) in VERIFY_BATCHES {
+-+      let mut times = vec![];
+-+      for _ in 0 .. runs {
+-+        let start = Instant::now();
+-+        let ok = verify_txs(&txs, batch, None);
+-+        times.push(ms(start.elapsed()));
+-+        assert!(ok, "honest sal proofs did not verify");
+-+      }
+-+      let (med, min, max) = stats(&times);
+-+      eprintln!(
+-+        "DC_VERIFY leg={LEG} part=sal inputs={n} layers=0 batch={batch} threads=1 runs={runs} \
+-+         median_ms={med:.3} min_ms={min:.3} max_ms={max:.3} per_proof_ms={:.3}",
+-+        med / (batch as f64)
+-+      );
+-+    }
+-+
+-+    if n == 2 {
+-+      // Flip a bit in the middle byte of the written proofs, then read, verify
+-+      let mut altered = bytes.clone();
+-+      altered[bytes.len() / 2] ^= 1;
+-+      let mut reader = altered.as_slice();
+-+      let read = (0 .. n)
+-+        .map(|_| SpendAuthAndLinkability::read(&mut reader))
+-+        .collect::<Result<Vec<_>, _>>();
+-+      let rejected = match read {
+-+        Err(_) => true,
+-+        Ok(proofs) => !verify_txs(&txs[.. 1], 1, Some(&proofs)),
+-+      };
+-+      assert!(rejected, "a tampered sal proof was accepted");
+-+      eprintln!(
+-+        "DC_TAMPER leg={LEG} part=sal inputs={n} layers=0 case=byte_middle rejected={rejected}"
+-+      );
+-+    }
+-+  }
+-+}
+-diff --git a/monero-oxide/ringct/fcmp++/src/tests/mod.rs b/monero-oxide/ringct/fcmp++/src/tests/mod.rs
+-index 08e96b6..0853c2a 100644
+---- a/monero-oxide/ringct/fcmp++/src/tests/mod.rs
+-+++ b/monero-oxide/ringct/fcmp++/src/tests/mod.rs
+-@@ -1,4 +1,5 @@
+- mod sal;
+-+mod dc_measure;
+- 
+- use rand_core::OsRng;
+- 

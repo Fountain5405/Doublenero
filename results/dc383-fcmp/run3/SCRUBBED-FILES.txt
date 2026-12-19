@@ -1,0 +1,7 @@
+Files in which home-folder paths were replaced by <home> (tools/stage_lab.py):
+out/383-A-stressnet/build.log  (7 replacements)
+out/383-A-stressnet/time-v-2.txt  (2 replacements)
+out/383-A-stressnet/time-v.txt  (2 replacements)
+out/A-kit-multiexp052/build.log  (6 replacements)
+
+Edited by hand: box-info.txt (machine name on line 1), NOTES.md (machine name in the title; the kit's lab path removed).

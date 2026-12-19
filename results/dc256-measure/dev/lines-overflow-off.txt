@@ -1,0 +1,11 @@
+DC_INFO   leg=256 rustc=rustc_1.99.1_(58cf8f9c3_2026-10-13) profile=release commit=676a83a1cdcc cores=16 protocol=study debug_assertions=false opt_level=3
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove_tapes ms=10.896
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove_commit ms=27379.032
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove_circuit ms=9.821
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove_c1 ms=7455.977
+DC_PHASE  leg=256 inputs=2 layers=8 phase=prove_c2 ms=4330.748
+DC_ROWS   leg=256 inputs=2 layers=8 c1_muls=506 c2_muls=256 c1_padded=512 c2_padded=256 c1_commitments=23 c2_commitments=23
+DC_SIZE   leg=256 part=fcmp inputs=2 layers=8 bytes=7872 formula_bytes=7872 elements=244
+DC_PROVE  leg=256 part=fcmp inputs=2 layers=8 runs=3 blinds_median_ms=7886.795 median_ms=39251.941 min_ms=39187.388 max_ms=39257.252
+DC_VERIFY leg=256 part=fcmp inputs=2 layers=8 batch=1 threads=1 runs=9 median_ms=38.221 min_ms=38.178 max_ms=38.245 per_proof_ms=38.221
+DC_VERIFY leg=256 part=fcmp inputs=2 layers=8 batch=64 threads=1 runs=3 median_ms=759.918 min_ms=759.357 max_ms=760.709 per_proof_ms=11.874

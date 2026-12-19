@@ -1,0 +1,2 @@
+Files in which home-folder paths were replaced by <home> (tools/stage_lab.py):
+none

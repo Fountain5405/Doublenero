@@ -1,0 +1,8 @@
+DC_ROWS   leg=383 inputs=1 layers=1 c1_muls=97 c2_muls=0 c1_padded=256 c2_padded=128 c1_commitments=15 c2_commitments=0 c1_formula=97 c2_formula=0
+DC_ROWS   leg=383 inputs=1 layers=2 c1_muls=97 c2_muls=32 c1_padded=256 c2_padded=128 c1_commitments=15 c2_commitments=7 c1_formula=97 c2_formula=32
+DC_ROWS   leg=383 inputs=1 layers=3 c1_muls=149 c2_muls=32 c1_padded=256 c2_padded=128 c1_commitments=19 c2_commitments=7 c1_formula=149 c2_formula=32
+DC_ROWS   leg=383 inputs=1 layers=4 c1_muls=149 c2_muls=64 c1_padded=256 c2_padded=128 c1_commitments=19 c2_commitments=14 c1_formula=149 c2_formula=64
+DC_ROWS   leg=383 inputs=1 layers=5 c1_muls=201 c2_muls=64 c1_padded=256 c2_padded=128 c1_commitments=23 c2_commitments=14 c1_formula=201 c2_formula=64
+DC_ROWS   leg=383 inputs=1 layers=6 c1_muls=201 c2_muls=96 c1_padded=256 c2_padded=128 c1_commitments=23 c2_commitments=21 c1_formula=201 c2_formula=96
+DC_ROWS   leg=383 inputs=1 layers=7 c1_muls=253 c2_muls=96 c1_padded=256 c2_padded=128 c1_commitments=27 c2_commitments=21 c1_formula=253 c2_formula=96
+DC_ROWS   leg=383 inputs=1 layers=8 c1_muls=253 c2_muls=128 c1_padded=256 c2_padded=128 c1_commitments=27 c2_commitments=28 c1_formula=253 c2_formula=128

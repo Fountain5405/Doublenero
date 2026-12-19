@@ -1,0 +1,164 @@
+   Compiling helioselene383 v0.1.0 ($HOME/musings-jobs/dc383-curves/src/mo/monero-oxide/crypto/helioselene383)
+warning: unused import: `Field`
+  --> crypto/helioselene383/tests/field.rs:11:10
+   |
+11 | use ff::{Field, FromUniformBytes, PrimeField};
+   |          ^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: missing documentation for the crate
+   --> crypto/helioselene383/tests/field.rs:7:1
+    |
+  7 | / #[path = "common/vectors.rs"]
+  8 | | mod vectors;
+  9 | | use vectors::*;
+...   |
+210 | |   assert!(Option::<FieldQ>::from(FieldQ::from_repr(repr_from_le::<FieldQ>(&p_le))).is_none());
+211 | | }
+    | |_^
+    |
+    = note: requested on the command line with `-W missing-docs`
+
+warning: missing documentation for the crate
+   --> crypto/helioselene383/tests/point.rs:8:1
+    |
+  8 | / #[path = "common/vectors.rs"]
+  9 | | mod vectors;
+ 10 | | use vectors::*;
+...   |
+238 | |   assert!(same::<<Selene383Point as DivisorCurve>::FieldElement, FieldQ>());
+239 | | }
+    | |_^
+    |
+    = note: requested on the command line with `-W missing-docs`
+
+warning: `helioselene383` (test "point") generated 1 warning
+warning: `helioselene383` (test "field") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1.93s
+     Running unittests src/lib.rs (target/release/deps/helioselene383-7c25aa9d5005c047)
+
+running 9 tests
+test point::helios::generator_helios ... FAILED
+test point::helios::zero_x_is_invalid ... ok
+test point::selene::generator_selene ... ok
+test point::selene::zero_x_is_invalid ... ok
+test point::random ... ok
+test field::field_q::test_field ... ok
+test field::field_p::test_field ... ok
+test point::helios::test_helios ... FAILED
+test point::selene::test_selene ... ok
+
+failures:
+
+---- point::helios::generator_helios stdout ----
+
+thread 'point::helios::generator_helios' (2493384) panicked at crypto/helioselene383/src/point.rs:468:5:
+assertion `left == right` failed
+  left: FieldP(Residue { montgomery_form: Uint(0x02E9C3972F4D3B3FE412DA363DFAAEDF2AA46983ABACE6B78A3A8ED6EA48BDC3EE93190B0D51D21AC0DFC29B38734187), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> })
+ right: FieldP(Residue { montgomery_form: Uint(0x02E9C3972F4D3B3FE412DA363DFAAEDF2AA46983ABACE6B78A3A8ED6EA48BDC3EE93190B0D51D21AC0DFC29B38734011), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- point::helios::test_helios stdout ----
+
+thread 'point::helios::test_helios' (2493385) panicked at $HOME/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ff-group-tests-0.13.2/src/group.rs:43:3:
+assertion `left == right` failed: generator + generator != generator.double()
+  left: Helios383Point { x: FieldP(Residue { montgomery_form: Uint(0x26ED4C947AF38BBD8DC158F4C5682FA646E8EEC5B205BF87CFE09BB2A72804DB56D1A73B22B6C36EEB01FA3CAB200EC1), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), y: FieldP(Residue { montgomery_form: Uint(0x593B644EE0A7D2512B13E3192F5A091B92ABAA22B0123A2C263364E58383698DED3E606BDFEBDC45A9965D90FE4F6093), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), z: FieldP(Residue { montgomery_form: Uint(0x20CD3A2E5E0BE6805DC3E274E6F10362B24684085F4176D9E5FA80E34F1BCB0A527C8BD675293598EB2D2432D93CA157), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }) }
+ right: Helios383Point { x: FieldP(Residue { montgomery_form: Uint(0x6D5609C0D5D18182B1E5FF590B898C6344870A42606BB7D4FC5FC346D709340B63716A82FB9B378CA6ED325592541843), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), y: FieldP(Residue { montgomery_form: Uint(0x0DAB24F03415FCCF34673AE98AFA54CC923B1564C23A7313DE517001FCA0C154B3962332CFACA22739520C7AF669EFA6), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), z: FieldP(Residue { montgomery_form: Uint(0x0954FB1F95173F3EA70D00537A3B39CE5DBC7ADECFCA241581D01E5C947B65FA4E474ABE82326439AC8966D536D5F381), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }) }
+
+
+failures:
+    point::helios::generator_helios
+    point::helios::test_helios
+
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p helioselene383 --lib`
+     Running tests/field.rs (target/release/deps/field-1e22415f87b328e3)
+
+running 11 tests
+test field_p_noncanonical ... ok
+test field_p_constants ... ok
+test field_q_noncanonical ... ok
+test field_q_constants ... ok
+test fields_are_distinct ... ok
+test field_p_wide ... ok
+test field_q_wide ... ok
+test field_p_binary ... ok
+test field_q_binary ... ok
+test field_q_unary ... ok
+test field_p_unary ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/point.rs (target/release/deps/point-53cfcc542281f7cf)
+
+running 11 tests
+test helios383_generator ... FAILED
+test helios383_add ... FAILED
+test helios383_encoding ... FAILED
+test the_two_curves_form_a_cycle ... ok
+test selene383_generator ... ok
+test helios383_order ... FAILED
+test helios383_mul ... FAILED
+test selene383_order ... ok
+test selene383_add ... ok
+test selene383_encoding ... ok
+test selene383_mul ... ok
+
+failures:
+
+---- helios383_generator stdout ----
+
+thread 'helios383_generator' (2493406) panicked at crypto/helioselene383/tests/point.rs:78:3:
+assertion `left == right` failed
+  left: FieldP(Residue { montgomery_form: Uint(0x02E9C3972F4D3B3FE412DA363DFAAEDF2AA46983ABACE6B78A3A8ED6EA48BDC3EE93190B0D51D21AC0DFC29B38734473), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> })
+ right: FieldP(Residue { montgomery_form: Uint(0x02E9C3972F4D3B3FE412DA363DFAAEDF2AA46983ABACE6B78A3A8ED6EA48BDC3EE93190B0D51D21AC0DFC29B387342FD), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- helios383_add stdout ----
+
+thread 'helios383_add' (2493404) panicked at crypto/helioselene383/tests/point.rs:130:5:
+assertion `left == right` failed
+  left: Helios383Point { x: FieldP(Residue { montgomery_form: Uint(0x259CA4B73B493EA368AE7F400921263364223834D991359027EB2F9E7C477D2097D2CAA2E2BE693BEAEB0A899A290C04), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), y: FieldP(Residue { montgomery_form: Uint(0x10674A8B421D0913E53C93CD21DEF550689D5C46EC2FB23FA67B71E8A268E16BA0E0EE5792EE57A8D3BC5C687B0DF8EE), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), z: FieldP(Residue { montgomery_form: Uint(0x30446B544EB975E08AEC74E513724733AE042563BC152FDB103175BBDCD9702FEA4CEF45D16529A1690E1210BBA41647), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }) }
+ right: Helios383Point { x: FieldP(Residue { montgomery_form: Uint(0x64D9AC433177A88E2C7A28181B8BDBF16849127368BE9F6E048BCDB4D9E770C8DBCF995A3ECF080BE3F1ABD335888F25), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), y: FieldP(Residue { montgomery_form: Uint(0x4925AA83D7A74E6C7867CDFE7F806E82BD6A8E72EA6C3204B3A81B9950AFF8CC19E8ECDE5D9C47301C9392C936E3A072), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), z: FieldP(Residue { montgomery_form: Uint(0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000176), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }) }
+
+---- helios383_encoding stdout ----
+
+thread 'helios383_encoding' (2493405) panicked at crypto/helioselene383/tests/point.rs:152:5:
+an invalid encoding was accepted: 040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+
+---- helios383_order stdout ----
+
+thread 'helios383_order' (2493408) panicked at crypto/helioselene383/tests/point.rs:97:3:
+assertion `left == right` failed
+  left: Helios383Point { x: FieldP(Residue { montgomery_form: Uint(0x56F3E68CD908023FAB22C1A424DA94AAB023DA6DA14E6CEDC783DE7AA6C79A4A8A780D57F899B82229E263272A58A31C), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), y: FieldP(Residue { montgomery_form: Uint(0x600988748EAECC7806FA6BDAB50D4F49E934594E9DBCA01CF2FDDB28273DB5C2138DDFA3B062E2BB4D9E00A18CDD89E9), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), z: FieldP(Residue { montgomery_form: Uint(0x2593CDDD73FD64658027E634246684BDA9A6D3C94DA82909954296368D85976E9165F0529639696835426D5D652574F0), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }) }
+ right: Helios383Point { x: FieldP(Residue { montgomery_form: Uint(0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000176), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), y: FieldP(Residue { montgomery_form: Uint(0x7C16A02833D739750C36DA4FC3370911F1E8FE7912C1723499F8EF94363A99D2A9F71FD1578187C5758F607064EEE24C), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), z: FieldP(Residue { montgomery_form: Uint(0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000176), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }) }
+
+---- helios383_mul stdout ----
+
+thread 'helios383_mul' (2493407) panicked at crypto/helioselene383/tests/point.rs:116:5:
+assertion `left == right` failed
+  left: Helios383Point { x: FieldP(Residue { montgomery_form: Uint(0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000176), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), y: FieldP(Residue { montgomery_form: Uint(0x22F90D74E678A58D0EA0761B727F7DE578390ADDC4987D081D0B50365D835001C64EB387539B7351D47BC7C7BB190A1E), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), z: FieldP(Residue { montgomery_form: Uint(0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000176), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }) }
+ right: Helios383Point { x: FieldP(Residue { montgomery_form: Uint(0x03E95FD7CC28C68AF3C925B03CC8F6EE0E170186ED3E8DCB6607106BC9C5662D5608E02EA87E783A8A709F8F9B111CF9), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), y: FieldP(Residue { montgomery_form: Uint(0x02E9C3972F4D3B3FE412DA363DFAAEDF2AA46983ABACE6B78A3A8ED6EA48BDC3EE93190B0D51D21AC0DFC29B38734011), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }), z: FieldP(Residue { montgomery_form: Uint(0x03E95FD7CC28C68AF3C925B03CC8F6EE0E170186ED3E8DCB6607106BC9C5662D5608E02EA87E783A8A709F8F9B111CF9), phantom: PhantomData<helioselene383::field::field_p::FieldModulus> }) }
+
+
+failures:
+    helios383_add
+    helios383_encoding
+    helios383_generator
+    helios383_mul
+    helios383_order
+
+test result: FAILED. 6 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p helioselene383 --test point`
+   Doc-tests helioselene383
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 2 targets failed:
+    `-p helioselene383 --lib`
+    `-p helioselene383 --test point`

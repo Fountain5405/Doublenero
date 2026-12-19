@@ -1,0 +1,3 @@
+patching file crypto/fcmps/src/diag.rs
+patching file crypto/fcmps/src/lib.rs
+patch diag.patch exit 0

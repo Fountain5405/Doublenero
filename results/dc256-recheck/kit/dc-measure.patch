@@ -1,0 +1,945 @@
+diff --git a/crypto/fcmps/src/dc_measure.rs b/crypto/fcmps/src/dc_measure.rs
+new file mode 100644
+index 0000000..a8ebcdc
+--- /dev/null
++++ b/crypto/fcmps/src/dc_measure.rs
+@@ -0,0 +1,444 @@
++// Measurement harness for the full-chain membership proof (test only, all tests `#[ignore]`).
++// Output: one `DC_*` line per result on stderr. Run with
++//   cargo test --release --offline -p full-chain-membership-proofs \
++//     dc_measure -- --ignored --nocapture --test-threads=1
++use core::sync::atomic::Ordering::Relaxed;
++use std::{sync::Barrier, time::Instant};
++
++use rand_core::OsRng;
++
++use ciphersuite::Ciphersuite;
++use helioselene::{Selene, Helios};
++
++use crate::{
++  tests::{MoneroCurves, random_params, random_paths, random_output_blinds, blind_branches},
++  *,
++};
++
++// Everything that names a curve is here.
++type Curves = MoneroCurves;
++type C1 = Selene;
++type C2 = Helios;
++const LEG: usize = 256;
++
++// The protocol, and every run count, in one place.
++const PROTOCOL: &str = "study";
++// (inputs, layers, distinct proofs); also the DC_PROVE runs. The 2-input, 8-layer config comes
++// first: it is the sanity gate (7,872 bytes, 506 C1 muls). Batches cycle through the proofs.
++const CONFIGS: &[(usize, usize, usize)] =
++  &[(2, 8, 3), (1, 8, 3), (4, 8, 2), (8, 8, 1), (2, 6, 3), (2, 7, 3)];
++// Single-thread (batch, runs)
++const VERIFY: &[(usize, usize)] = &[(1, 9), (4, 3), (16, 3), (64, 3)];
++// All-cores: every thread verifies a batch of ALLCORES_BATCH, ALLCORES_RUNS times
++const ALLCORES_BATCH: usize = 16;
++const ALLCORES_RUNS: usize = 3;
++const MAX_INPUTS: usize = 8;
++
++// The release profile's opt-level from the workspace manifest (default 3); `cargo test --release`
++// builds tests with the bench profile, which inherits release
++fn opt_level() -> String {
++  let manifest = include_str!("../../../Cargo.toml");
++  let mut level = "3".to_string();
++  let mut section = "";
++  for line in manifest.lines() {
++    let line = line.trim();
++    if line.starts_with('[') {
++      section = line;
++    } else if matches!(section, "[profile.release]" | "[profile.bench]") &&
++      line.starts_with("opt-level")
++    {
++      level = line.split('=').nth(1).unwrap().trim().trim_matches('"').to_string();
++    }
++  }
++  level
++}
++
++fn ms(d: core::time::Duration) -> f64 {
++  d.as_secs_f64() * 1000.0
++}
++
++fn median(v: &[f64]) -> f64 {
++  let mut v = v.to_vec();
++  v.sort_by(|a, b| a.partial_cmp(b).unwrap());
++  v[v.len() / 2]
++}
++
++fn min(v: &[f64]) -> f64 {
++  v.iter().copied().fold(f64::INFINITY, f64::min)
++}
++
++fn max(v: &[f64]) -> f64 {
++  v.iter().copied().fold(f64::NEG_INFINITY, f64::max)
++}
++
++// Physical cores: distinct (package, core) pairs in /proc/cpuinfo, else the logical count
++fn physical_cores() -> usize {
++  let mut pairs = std::collections::BTreeSet::new();
++  if let Ok(info) = std::fs::read_to_string("/proc/cpuinfo") {
++    let (mut package, mut core) = (None, None);
++    for line in info.lines() {
++      let mut kv = line.splitn(2, ':').map(str::trim);
++      match (kv.next(), kv.next()) {
++        (Some("physical id"), Some(v)) => package = Some(v.to_string()),
++        (Some("core id"), Some(v)) => core = Some(v.to_string()),
++        (Some(""), None) => {
++          if let (Some(p), Some(c)) = (package.take(), core.take()) {
++            pairs.insert((p, c));
++          }
++        }
++        _ => {}
++      }
++    }
++    if let (Some(p), Some(c)) = (package, core) {
++      pairs.insert((p, c));
++    }
++  }
++  if pairs.is_empty() {
++    std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1)
++  } else {
++    pairs.len()
++  }
++}
++
++struct Case {
++  proof: Fcmp<Curves>,
++  bytes: Vec<u8>,
++  inputs: Vec<Input<<C1 as Ciphersuite>::F>>,
++  prove_ms: f64,
++  blinds_ms: f64,
++}
++
++// One tree per layer count, with `MAX_INPUTS` paths in it, and a second tree of the same depth
++struct Tree {
++  paths: Vec<Path<Curves>>,
++  root: TreeRoot<C1, C2>,
++  other_root: TreeRoot<C1, C2>,
++}
++
++fn clone_path(path: &Path<Curves>) -> Path<Curves> {
++  Path {
++    output: path.output,
++    leaves: path.leaves.clone(),
++    curve_2_layers: path.curve_2_layers.clone(),
++    curve_1_layers: path.curve_1_layers.clone(),
++  }
++}
++
++// Returns the wall time of one batch run, how many proofs it queued, and whether it verified
++fn run_batch(
++  params: &FcmpParams<Curves>,
++  layers: usize,
++  root: TreeRoot<C1, C2>,
++  cases: &[Case],
++  batch: usize,
++  // (position in the batch, bytes to use instead of the honest proof)
++  replace: Option<(usize, &[u8])>,
++) -> (f64, usize, bool) {
++  let start = Instant::now();
++  let mut verifier_1 = generalized_bulletproofs::Generators::batch_verifier();
++  let mut verifier_2 = generalized_bulletproofs::Generators::batch_verifier();
++  let mut queued = 0;
++  for i in 0 .. batch {
++    let case = &cases[i % cases.len()];
++    let bad;
++    let proof = match replace {
++      Some((at, bytes)) if at == i => {
++        match Fcmp::<Curves>::read(&mut &*bytes, case.inputs.len(), layers) {
++          Ok(p) => {
++            bad = p;
++            &bad
++          }
++          Err(_) => return (ms(start.elapsed()), queued, false),
++        }
++      }
++      _ => &case.proof,
++    };
++    match proof.verify(&mut OsRng, &mut verifier_1, &mut verifier_2, params, root, layers, &case.inputs)
++    {
++      Ok(()) => queued += 1,
++      Err(_) => return (ms(start.elapsed()), queued, false),
++    }
++  }
++  let mut ok = params.curve_1_generators.verify(verifier_1);
++  ok &= params.curve_2_generators.verify(verifier_2);
++  (ms(start.elapsed()), queued, ok)
++}
++
++fn print_verify(inputs: usize, layers: usize, batch: usize, threads: usize, times: &[f64]) {
++  let med = median(times);
++  eprintln!(
++    "DC_VERIFY leg={LEG} part=fcmp inputs={inputs} layers={layers} batch={batch} \
++     threads={threads} runs={} median_ms={med:.3} min_ms={:.3} max_ms={:.3} \
++     per_proof_ms={:.3}",
++    times.len(),
++    min(times),
++    max(times),
++    med / ((batch * threads) as f64)
++  );
++}
++
++fn tamper(inputs: usize, layers: usize, case_name: &str, rejected: bool) {
++  eprintln!(
++    "DC_TAMPER leg={LEG} part=fcmp inputs={inputs} layers={layers} case={case_name} \
++     rejected={rejected}"
++  );
++}
++
++fn phase(inputs: usize, layers: usize, name: &str, millis: f64) {
++  eprintln!("DC_PHASE  leg={LEG} inputs={inputs} layers={layers} phase={name} ms={millis:.3}");
++}
++
++#[test]
++#[ignore]
++fn dc_fcmp() {
++  let cores = physical_cores();
++  let rustc = std::process::Command::new("rustc")
++    .arg("-V")
++    .output()
++    .map(|o| String::from_utf8_lossy(&o.stdout).trim().replace(' ', "_"))
++    .unwrap_or_else(|_| "unknown".to_string());
++  eprintln!(
++    "DC_INFO   leg={LEG} rustc={rustc} profile=release commit=676a83a1cdcc cores={cores} \
++     protocol={PROTOCOL} debug_assertions={} opt_level={}",
++    cfg!(debug_assertions),
++    opt_level()
++  );
++
++  // Cached, outside every timed region: the params (once, sized for the most inputs), and one
++  // tree per layer count. Its time is charged to the setup phase of the first config using it.
++  let setup_start = Instant::now();
++  let (G, T, U, V, params) = random_params(MAX_INPUTS);
++  let mut setup_carry = ms(setup_start.elapsed());
++  let mut trees = std::collections::BTreeMap::new();
++
++  for &(n, layers, proofs) in CONFIGS {
++    let setup_start = Instant::now();
++    if !trees.contains_key(&layers) {
++      let (paths, root) = random_paths(&params, layers, MAX_INPUTS);
++      let (_, other_root) = random_paths(&params, layers, 1);
++      trees.insert(layers, Tree { paths, root, other_root });
++    }
++    let tree = &trees[&layers];
++    let root = tree.root;
++    let mut setup_ms = setup_carry + ms(setup_start.elapsed());
++    setup_carry = 0.0;
++    let mut blinds_total = 0.0;
++    let mut prove_total = 0.0;
++
++    // Distinct proofs over the shared tree (fresh blinds and prover randomness each)
++    let mut cases = vec![];
++    let mut rows = None;
++    for _ in 0 .. proofs {
++      let prep = Instant::now();
++      let paths = tree.paths[.. n].iter().map(clone_path).collect::<Vec<_>>();
++      setup_ms += ms(prep.elapsed());
++
++      let blinds_start = Instant::now();
++      let mut output_blinds = vec![];
++      for _ in 0 .. n {
++        output_blinds.push(random_output_blinds(G, T, U, V));
++      }
++      let mut blinds_ms = ms(blinds_start.elapsed());
++
++      let prep = Instant::now();
++      let inputs = paths
++        .iter()
++        .zip(&output_blinds)
++        .map(|(path, blinds)| blinds.blind(&path.output).unwrap())
++        .collect::<Vec<_>>();
++      let branches = Branches::new(paths).unwrap();
++      setup_ms += ms(prep.elapsed());
++
++      let blinds_start = Instant::now();
++      let blinded = blind_branches(&params, branches, output_blinds);
++      blinds_ms += ms(blinds_start.elapsed());
++
++      let prove_start = Instant::now();
++      let proof = Fcmp::prove(&mut OsRng, &params, blinded).unwrap();
++      let prove_ms = ms(prove_start.elapsed());
++
++      let splits = core::array::from_fn::<u64, 5, _>(|i| MEASURED_SPLITS[i].load(Relaxed));
++      if n == 2 && layers == 8 && cases.is_empty() {
++        for (part, nanos) in ["tapes", "commit", "circuit", "c1", "c2"].iter().zip(splits) {
++          phase(n, layers, &format!("prove_{part}"), nanos as f64 / 1e6);
++        }
++      }
++      let measured = core::array::from_fn::<usize, 4, _>(|i| MEASURED_ROWS[i].load(Relaxed));
++      assert!(rows.replace(measured).map_or(true, |previous| previous == measured));
++
++      let prep = Instant::now();
++      let mut bytes = vec![];
++      proof.write(&mut bytes).unwrap();
++      setup_ms += ms(prep.elapsed());
++      blinds_total += blinds_ms;
++      prove_total += prove_ms;
++      cases.push(Case { proof, bytes, inputs, prove_ms, blinds_ms });
++    }
++
++    // DC_ROWS
++    let [c1_muls, c2_muls, c1_vcs, c2_vcs] = rows.unwrap();
++    let (c1_padded, c2_padded) = Fcmp::<Curves>::ipa_rows(n, layers);
++    assert!(c1_muls <= c1_padded && c2_muls <= c2_padded);
++    eprintln!(
++      "DC_ROWS   leg={LEG} inputs={n} layers={layers} c1_muls={c1_muls} c2_muls={c2_muls} \
++       c1_padded={c1_padded} c2_padded={c2_padded} c1_commitments={c1_vcs} \
++       c2_commitments={c2_vcs}"
++    );
++
++    // DC_SIZE
++    let bytes = cases[0].bytes.len();
++    let formula = Fcmp::<Curves>::proof_size(n, layers);
++    for case in &cases {
++      assert_eq!(case.bytes.len(), formula);
++    }
++    assert_eq!(bytes, formula);
++    eprintln!(
++      "DC_SIZE   leg={LEG} part=fcmp inputs={n} layers={layers} bytes={bytes} \
++       formula_bytes={formula} elements={}",
++      (bytes - 64) / 32
++    );
++
++    // DC_PROVE
++    let prove = cases.iter().map(|c| c.prove_ms).collect::<Vec<_>>();
++    let blinds = cases.iter().map(|c| c.blinds_ms).collect::<Vec<_>>();
++    eprintln!(
++      "DC_PROVE  leg={LEG} part=fcmp inputs={n} layers={layers} runs={} \
++       blinds_median_ms={:.3} median_ms={:.3} min_ms={:.3} max_ms={:.3}",
++      proofs,
++      median(&blinds),
++      median(&prove),
++      min(&prove),
++      max(&prove)
++    );
++
++    // DC_VERIFY, one thread
++    let verify_start = Instant::now();
++    let mut counts_ok = true;
++    for &(batch, runs) in VERIFY {
++      let mut times = vec![];
++      for _ in 0 .. runs {
++        let (time, queued, ok) = run_batch(&params, layers, root, &cases, batch, None);
++        assert!(ok, "an honest batch did not verify");
++        counts_ok &= queued == batch;
++        times.push(time);
++      }
++      print_verify(n, layers, batch, 1, &times);
++    }
++    let verify_ms = ms(verify_start.elapsed());
++
++    // DC_VERIFY, all physical cores, each doing a batch at the same moment
++    let allcores_start = Instant::now();
++    {
++      let mut times = vec![];
++      for _ in 0 .. ALLCORES_RUNS {
++        let barrier = Barrier::new(cores + 1);
++        let time = std::thread::scope(|scope| {
++          let handles = (0 .. cores)
++            .map(|_| {
++              scope.spawn(|| {
++                barrier.wait();
++                run_batch(&params, layers, root, &cases, ALLCORES_BATCH, None)
++              })
++            })
++            .collect::<Vec<_>>();
++          barrier.wait();
++          let start = Instant::now();
++          let results = handles.into_iter().map(|h| h.join().unwrap()).collect::<Vec<_>>();
++          let elapsed = ms(start.elapsed());
++          for (_, queued, ok) in results {
++            assert!(ok, "an honest batch did not verify");
++            counts_ok &= queued == ALLCORES_BATCH;
++          }
++          elapsed
++        });
++        times.push(time);
++      }
++      print_verify(n, layers, ALLCORES_BATCH, cores, &times);
++    }
++    let allcores_ms = ms(allcores_start.elapsed());
++
++    // DC_TAMPER
++    let tamper_start = Instant::now();
++    let flip = |bytes: &[u8], at: usize| {
++      let mut bytes = bytes.to_vec();
++      bytes[at] ^= 1;
++      bytes
++    };
++    let first = &cases[0];
++    for (name, at) in [("byte_first", 0), ("byte_middle", bytes / 2), ("byte_last", bytes - 1)] {
++      let altered = flip(&first.bytes, at);
++      let rejected = match Fcmp::<Curves>::read(&mut altered.as_slice(), n, layers) {
++        Err(_) => true,
++        Ok(proof) => {
++          let mut verifier_1 = generalized_bulletproofs::Generators::batch_verifier();
++          let mut verifier_2 = generalized_bulletproofs::Generators::batch_verifier();
++          match proof.verify(
++            &mut OsRng,
++            &mut verifier_1,
++            &mut verifier_2,
++            &params,
++            root,
++            layers,
++            &first.inputs,
++          ) {
++            Err(_) => true,
++            Ok(()) => {
++              let valid_1 = params.curve_1_generators.verify(verifier_1);
++              let valid_2 = params.curve_2_generators.verify(verifier_2);
++              !(valid_1 && valid_2)
++            }
++          }
++        }
++      };
++      assert!(rejected, "tampered proof ({name}) was accepted");
++      tamper(n, layers, name, rejected);
++    }
++
++    // An honest proof against the root of a different tree of the same depth (same `layers`)
++    {
++      let mut verifier_1 = generalized_bulletproofs::Generators::batch_verifier();
++      let mut verifier_2 = generalized_bulletproofs::Generators::batch_verifier();
++      let rejected = match first.proof.verify(
++        &mut OsRng,
++        &mut verifier_1,
++        &mut verifier_2,
++        &params,
++        tree.other_root,
++        layers,
++        &first.inputs,
++      ) {
++        Err(_) => true,
++        Ok(()) => {
++          let valid_1 = params.curve_1_generators.verify(verifier_1);
++          let valid_2 = params.curve_2_generators.verify(verifier_2);
++          !(valid_1 && valid_2)
++        }
++      };
++      assert!(rejected, "a proof verified against the wrong root");
++      tamper(n, layers, "wrong_root", rejected);
++    }
++
++    // A batch of 16 whose ninth proof has its middle byte flipped
++    {
++      let altered = flip(&cases[8 % cases.len()].bytes, bytes / 2);
++      let (_, _, ok) = run_batch(&params, layers, root, &cases, 16, Some((8, &altered)));
++      assert!(!ok, "a batch with a bad proof verified");
++      tamper(n, layers, "batch_one_bad", !ok);
++    }
++
++    assert!(counts_ok, "a batch did not queue exactly `batch` proofs");
++    tamper(n, layers, "empty_batch_is_not_a_pass", counts_ok);
++    let tamper_ms = ms(tamper_start.elapsed());
++
++    for (name, millis) in [
++      ("setup", setup_ms),
++      ("blinds", blinds_total),
++      ("prove", prove_total),
++      ("verify", verify_ms),
++      ("allcores", allcores_ms),
++      ("tamper", tamper_ms),
++    ] {
++      phase(n, layers, name, millis);
++    }
++  }
++}
+diff --git a/crypto/fcmps/src/lib.rs b/crypto/fcmps/src/lib.rs
+index b05ad08..725f3d3 100644
+--- a/crypto/fcmps/src/lib.rs
++++ b/crypto/fcmps/src/lib.rs
+@@ -52,6 +52,8 @@ pub mod tree;
+ 
+ #[cfg(test)]
+ mod tests;
++#[cfg(test)]
++mod dc_measure;
+ 
+ /// The length of branches proved for on the first layer.
+ ///
+@@ -62,6 +64,25 @@ pub const LAYER_TWO_LEN: usize = 18;
+ #[cfg(test)]
+ const TARGET_LAYERS: usize = 8;
+ 
++// Measurement hook (test builds only): the real multiplication and vector commitment counts of the
++// last `prove`, as [c1_muls, c2_muls, c1_commitments, c2_commitments].
++// Nanoseconds of the last `prove` per part: tapes, commit, circuit, C1 proof, C2 proof.
++#[cfg(test)]
++pub(crate) static MEASURED_SPLITS: [core::sync::atomic::AtomicU64; 5] = [
++  core::sync::atomic::AtomicU64::new(0),
++  core::sync::atomic::AtomicU64::new(0),
++  core::sync::atomic::AtomicU64::new(0),
++  core::sync::atomic::AtomicU64::new(0),
++  core::sync::atomic::AtomicU64::new(0),
++];
++#[cfg(test)]
++pub(crate) static MEASURED_ROWS: [core::sync::atomic::AtomicUsize; 4] = [
++  core::sync::atomic::AtomicUsize::new(0),
++  core::sync::atomic::AtomicUsize::new(0),
++  core::sync::atomic::AtomicUsize::new(0),
++  core::sync::atomic::AtomicUsize::new(0),
++];
++
+ const C1_LEAVES_ROWS_PER_INPUT: usize = 97;
+ const C1_BRANCH_ROWS_PER_INPUT: usize = 52;
+ const C2_ROWS_PER_INPUT_PER_LAYER: usize = 32;
+@@ -588,6 +609,8 @@ where
+       branch_lengths: Vec::with_capacity(inputs * layers / 2),
+     };
+ 
++    #[cfg(test)]
++    let (mut mark, mut splits) = (std::time::Instant::now(), [0u64; 5]);
+     // This transcripts each input's branches, then the root
+     let transcripted_branches = branches.transcript_branches(&mut c1_tape, &mut c2_tape);
+     let transcripted_inputs = branches.transcript_inputs(&mut c1_tape);
+@@ -614,10 +637,20 @@ where
+       pvc_blinds_2.push(<C::C2 as Ciphersuite>::F::random(&mut *rng));
+     }
+ 
++    #[cfg(test)]
++    {
++      splits[0] = u64::try_from(mark.elapsed().as_nanos()).unwrap();
++      mark = std::time::Instant::now();
++    }
+     // Actually commit
+     let commitments_1 = c1_tape.commit(&params.curve_1_generators, &pvc_blinds_1);
+     let commitments_2 = c2_tape.commit(&params.curve_2_generators, &pvc_blinds_2);
+ 
++    #[cfg(test)]
++    {
++      splits[1] = u64::try_from(mark.elapsed().as_nanos()).unwrap();
++      mark = std::time::Instant::now();
++    }
+     // Decide the nonce which will be used for proving knowledge of the tree root blind
+     let mut root_blind_r_C1 = None;
+     let mut root_blind_r_C2 = None;
+@@ -643,6 +676,8 @@ where
+     ));
+     let commitments_1 = transcript.write_commitments(commitments_1, vec![]);
+     let commitments_2 = transcript.write_commitments(commitments_2, vec![]);
++    #[cfg(test)]
++    let (measured_c1_vcs, measured_c2_vcs) = (commitments_1.C().len(), commitments_2.C().len());
+ 
+     let mut root_blind_pok = [0; 64];
+     if matches!(tree, TreeRoot::C1(_)) {
+@@ -723,6 +758,19 @@ where
+     debug_assert!(transcripted_blinds_c1.next().is_none());
+     debug_assert!(transcripted_blinds_c2.next().is_none());
+ 
++    #[cfg(test)]
++    {
++      splits[2] = u64::try_from(mark.elapsed().as_nanos()).unwrap();
++      mark = std::time::Instant::now();
++    }
++    #[cfg(test)]
++    for (slot, value) in MEASURED_ROWS
++      .iter()
++      .zip([c1_circuit.muls(), c2_circuit.muls(), measured_c1_vcs, measured_c2_vcs])
++    {
++      slot.store(value, core::sync::atomic::Ordering::Relaxed);
++    }
++
+     debug_assert!(c1_circuit.muls() <= c1_padded_pow_2);
+     debug_assert!(c2_circuit.muls() <= c2_padded_pow_2);
+ 
+@@ -731,6 +779,11 @@ where
+       commitments_1,
+     )?;
+     c1_statement.prove(rng, &mut transcript, c1_witness.unwrap())?;
++    #[cfg(test)]
++    {
++      splits[3] = u64::try_from(mark.elapsed().as_nanos()).unwrap();
++      mark = std::time::Instant::now();
++    }
+ 
+     // This circuit may be empty, meaning we don't have to prove a Bulletproof for it
+     // It should only be empty in negligible environments and at worst is an inefficiency so it's
+@@ -740,6 +793,15 @@ where
+       commitments_2,
+     )?;
+     c2_statement.prove(rng, &mut transcript, c2_witness.unwrap())?;
++    #[cfg(test)]
++    {
++      splits[4] = u64::try_from(mark.elapsed().as_nanos()).unwrap();
++      mark = std::time::Instant::now();
++    }
++    #[cfg(test)]
++    for (slot, value) in MEASURED_SPLITS.iter().zip(splits) {
++      slot.store(value, core::sync::atomic::Ordering::Relaxed);
++    }
+ 
+     let res = Fcmp { _curves: PhantomData, proof: transcript.complete(), root_blind_pok };
+     debug_assert_eq!(res.proof.len() + 64, Self::proof_size(inputs, layers));
+diff --git a/crypto/fcmps/src/tests.rs b/crypto/fcmps/src/tests.rs
+index a02771c..d8a4816 100644
+--- a/crypto/fcmps/src/tests.rs
++++ b/crypto/fcmps/src/tests.rs
+@@ -10,26 +10,26 @@ use ec_divisors::ScalarDecomposition;
+ 
+ use crate::{*, tree::hash_grow};
+ 
+-struct Ed25519Params;
++pub(crate) struct Ed25519Params;
+ impl DiscreteLogParameter for Ed25519Params {
+   #[allow(clippy::as_conversions)]
+   type ScalarBits = U<{ <<Ed25519 as Ciphersuite>::F as PrimeField>::NUM_BITS as usize }>;
+ }
+ 
+-struct SeleneParams;
++pub(crate) struct SeleneParams;
+ impl DiscreteLogParameter for SeleneParams {
+   #[allow(clippy::as_conversions)]
+   type ScalarBits = U<{ <<Selene as Ciphersuite>::F as PrimeField>::NUM_BITS as usize }>;
+ }
+ 
+-struct HeliosParams;
++pub(crate) struct HeliosParams;
+ impl DiscreteLogParameter for HeliosParams {
+   #[allow(clippy::as_conversions)]
+   type ScalarBits = U<{ <<Helios as Ciphersuite>::F as PrimeField>::NUM_BITS as usize }>;
+ }
+ 
+ #[derive(Clone)]
+-struct MoneroCurves;
++pub(crate) struct MoneroCurves;
+ impl FcmpCurves for MoneroCurves {
+   type OC = Ed25519;
+   type OcParameters = Ed25519Params;
+@@ -40,7 +40,7 @@ impl FcmpCurves for MoneroCurves {
+ }
+ 
+ #[allow(clippy::type_complexity)]
+-fn random_params(
++pub(crate) fn random_params(
+   input_limit: usize,
+ ) -> (
+   <Ed25519 as Ciphersuite>::G,
+@@ -186,7 +186,7 @@ fn random_path(
+   (Path { output, leaves, curve_2_layers, curve_1_layers }, root)
+ }
+ 
+-fn random_paths(
++pub(crate) fn random_paths(
+   params: &FcmpParams<MoneroCurves>,
+   layers: usize,
+   paths: usize,
+@@ -430,7 +430,7 @@ fn random_paths(
+   (res, root)
+ }
+ 
+-fn random_output_blinds(
++pub(crate) fn random_output_blinds(
+   G: <Ed25519 as Ciphersuite>::G,
+   T: <Ed25519 as Ciphersuite>::G,
+   U: <Ed25519 as Ciphersuite>::G,
+@@ -464,7 +464,7 @@ fn random_output_blinds(
+   res
+ }
+ 
+-fn blind_branches(
++pub(crate) fn blind_branches(
+   params: &FcmpParams<MoneroCurves>,
+   branches: Branches<MoneroCurves>,
+   output_blinds: Vec<OutputBlinds<<Ed25519 as Ciphersuite>::G>>,
+diff --git a/monero-oxide/ringct/bulletproofs/src/tests/dc_measure.rs b/monero-oxide/ringct/bulletproofs/src/tests/dc_measure.rs
+new file mode 100644
+index 0000000..1a2534e
+--- /dev/null
++++ b/monero-oxide/ringct/bulletproofs/src/tests/dc_measure.rs
+@@ -0,0 +1,113 @@
++// Measurement harness for the Bulletproofs+ range proof (test only, all tests `#[ignore]`). One
++// `DC_*` line per result on stderr.
++use std::time::Instant;
++
++use rand_core::{RngCore as _, OsRng};
++
++use monero_ed25519::{Scalar, Commitment, CompressedPoint};
++use crate::{batch_verifier::BatchVerifier, Bulletproof};
++
++const LEG: usize = 256;
++const OUTPUTS: usize = 2;
++// 2 outputs: 6 fixed elements plus 2 * log2(64 * 2) cross terms, 32 bytes each, plus the one-byte
++// length prefixes the encoding puts on L and R
++const FORMULA_BYTES: usize = 32 * (2 * 7 + 6) + 2;
++// Run counts: proofs (also the DC_PROVE runs), and (batch, runs) pairs for verification
++const PROOFS: usize = 5;
++const VERIFY_BATCHES: [(usize, usize); 3] = [(1, 15), (16, 5), (64, 5)];
++
++fn ms(d: core::time::Duration) -> f64 {
++  d.as_secs_f64() * 1000.0
++}
++
++fn stats(v: &[f64]) -> (f64, f64, f64) {
++  let mut sorted = v.to_vec();
++  sorted.sort_by(|a, b| a.partial_cmp(b).unwrap());
++  (sorted[sorted.len() / 2], sorted[0], sorted[sorted.len() - 1])
++}
++
++struct Case {
++  proof: Bulletproof,
++  commitments: Vec<CompressedPoint>,
++}
++
++fn batch_ok(cases: &[&Case], batch: usize) -> bool {
++  let mut verifier = BatchVerifier::new();
++  for i in 0 .. batch {
++    let case = cases[i % cases.len()];
++    if !case.proof.batch_verify(&mut OsRng, &mut verifier, &case.commitments) {
++      return false;
++    }
++  }
++  verifier.verify()
++}
++
++#[test]
++#[ignore]
++fn dc_bpplus() {
++  let mut cases = vec![];
++  let mut prove_times = vec![];
++  for _ in 0 .. PROOFS {
++    let commitments = (0 .. OUTPUTS)
++      .map(|_| Commitment::new(Scalar::random(&mut OsRng), OsRng.next_u64()))
++      .collect::<Vec<_>>();
++    let points = commitments.iter().map(|c| c.commit().compress()).collect::<Vec<_>>();
++    let start = Instant::now();
++    let proof = Bulletproof::prove_plus(&mut OsRng, commitments).unwrap();
++    prove_times.push(ms(start.elapsed()));
++    cases.push(Case { proof, commitments: points });
++  }
++  let (med, min, max) = stats(&prove_times);
++  eprintln!(
++    "DC_PROVE  leg={LEG} part=bpplus inputs={OUTPUTS} layers=0 runs={PROOFS} blinds_median_ms=0 \
++     median_ms={med:.3} min_ms={min:.3} max_ms={max:.3}"
++  );
++
++  let bytes = cases[0].proof.serialize();
++  assert_eq!(bytes.len(), FORMULA_BYTES);
++  eprintln!(
++    "DC_SIZE   leg={LEG} part=bpplus inputs={OUTPUTS} layers=0 bytes={} \
++     formula_bytes={FORMULA_BYTES} elements={}",
++    bytes.len(),
++    bytes.len() / 32
++  );
++
++  let refs = cases.iter().collect::<Vec<_>>();
++  for case in &cases {
++    assert!(case.proof.verify(&mut OsRng, &case.commitments));
++  }
++  for (batch, runs) in VERIFY_BATCHES {
++    let mut times = vec![];
++    for _ in 0 .. runs {
++      let start = Instant::now();
++      let ok = batch_ok(&refs, batch);
++      times.push(ms(start.elapsed()));
++      assert!(ok, "honest bulletproofs+ did not verify");
++    }
++    let (med, min, max) = stats(&times);
++    eprintln!(
++      "DC_VERIFY leg={LEG} part=bpplus inputs={OUTPUTS} layers=0 batch={batch} threads=1 \
++       runs={runs} median_ms={med:.3} min_ms={min:.3} max_ms={max:.3} per_proof_ms={:.3}",
++      med / (batch as f64)
++    );
++  }
++
++  // Flip a bit in the middle byte, read it back, verify both ways
++  let mut altered = bytes.clone();
++  altered[bytes.len() / 2] ^= 1;
++  let rejected = match Bulletproof::read_plus(&mut altered.as_slice()) {
++    Err(_) => true,
++    Ok(proof) => {
++      let single = proof.verify(&mut OsRng, &cases[0].commitments);
++      let mut verifier = BatchVerifier::new();
++      let batched = proof.batch_verify(&mut OsRng, &mut verifier, &cases[0].commitments) &&
++        verifier.verify();
++      !single && !batched
++    }
++  };
++  assert!(rejected, "a tampered bulletproofs+ was accepted");
++  eprintln!(
++    "DC_TAMPER leg={LEG} part=bpplus inputs={OUTPUTS} layers=0 case=byte_middle \
++     rejected={rejected}"
++  );
++}
+diff --git a/monero-oxide/ringct/bulletproofs/src/tests/mod.rs b/monero-oxide/ringct/bulletproofs/src/tests/mod.rs
+index fadfdec..de2423e 100644
+--- a/monero-oxide/ringct/bulletproofs/src/tests/mod.rs
++++ b/monero-oxide/ringct/bulletproofs/src/tests/mod.rs
+@@ -5,6 +5,7 @@ use crate::{batch_verifier::BatchVerifier, Bulletproof, BulletproofError};
+ 
+ mod original;
+ mod plus;
++mod dc_measure;
+ 
+ macro_rules! bulletproofs_tests {
+   ($name: ident, $max: ident, $plus: literal) => {
+diff --git a/monero-oxide/ringct/fcmp++/src/tests/dc_measure.rs b/monero-oxide/ringct/fcmp++/src/tests/dc_measure.rs
+new file mode 100644
+index 0000000..f9d084e
+--- /dev/null
++++ b/monero-oxide/ringct/fcmp++/src/tests/dc_measure.rs
+@@ -0,0 +1,151 @@
++// Measurement harness for the spend authorisation and key image proof (test only, all tests
++// `#[ignore]`). One `DC_*` line per result on stderr.
++use std::time::Instant;
++
++use rand_core::OsRng;
++
++use multiexp::BatchVerifier;
++use ciphersuite::group::Group as _;
++use dalek_ff_group::{Scalar, EdwardsPoint, Ed25519};
++use ciphersuite::Ciphersuite;
++
++use crate::{T, Input, Output, sal::*};
++
++// Everything that names a curve is here.
++type Leaf = Ed25519;
++type Point = EdwardsPoint;
++const LEG: usize = 256;
++const PROOF_BYTES: usize = 12 * 32;
++
++// Run counts: proving runs, and (batch, runs) pairs for verification
++const RUNS: usize = 5;
++const VERIFY_BATCHES: [(usize, usize); 3] = [(1, 15), (16, 5), (64, 5)];
++const SIZES: [usize; 4] = [1, 2, 4, 8];
++
++fn ms(d: core::time::Duration) -> f64 {
++  d.as_secs_f64() * 1000.0
++}
++
++fn stats(v: &[f64]) -> (f64, f64, f64) {
++  let mut sorted = v.to_vec();
++  sorted.sort_by(|a, b| a.partial_cmp(b).unwrap());
++  (sorted[sorted.len() / 2], sorted[0], sorted[sorted.len() - 1])
++}
++
++struct Item {
++  opening: OpenedInputTuple,
++  input: Input,
++  L: <Leaf as Ciphersuite>::G,
++}
++
++fn item() -> Item {
++  let x = Scalar::random(&mut OsRng);
++  let y = Scalar::random(&mut OsRng);
++  let O = (Point::generator() * x) + (*T * y);
++  let I = Point::random(&mut OsRng);
++  let C = Point::random(&mut OsRng);
++  let L = I * x;
++  let rerandomized = RerandomizedOutput::new(&mut OsRng, Output::new(O, I, C).unwrap());
++  let opening = OpenedInputTuple::open(&rerandomized, &x, &y).unwrap();
++  Item { input: rerandomized.input(), opening, L }
++}
++
++// One transaction's worth: n inputs with their proofs
++struct Tx {
++  items: Vec<Item>,
++  proofs: Vec<SpendAuthAndLinkability>,
++}
++
++// Queue every proof of `batch` transactions (cycling through `txs`) and run the final check
++fn verify_txs(txs: &[Tx], batch: usize, replace: Option<&[SpendAuthAndLinkability]>) -> bool {
++  let n = txs[0].items.len();
++  let mut verifier = BatchVerifier::new(batch * n * 4);
++  for i in 0 .. batch {
++    let tx = &txs[i % txs.len()];
++    let proofs = match (i, replace) {
++      (0, Some(replacement)) => replacement,
++      _ => &tx.proofs,
++    };
++    for (item, proof) in tx.items.iter().zip(proofs) {
++      if proof.verify(&mut OsRng, &mut verifier, [0; 32], &item.input, item.L).is_err() {
++        return false;
++      }
++    }
++  }
++  verifier.verify_vartime()
++}
++
++#[test]
++#[ignore]
++fn dc_sal() {
++  for n in SIZES {
++    // 5 transactions of n inputs each, proving timed
++    let mut txs = vec![];
++    let mut prove_times = vec![];
++    for _ in 0 .. RUNS {
++      let items = (0 .. n).map(|_| item()).collect::<Vec<_>>();
++      let start = Instant::now();
++      let proofs = items
++        .iter()
++        .map(|item| {
++          let (L, proof) = SpendAuthAndLinkability::prove(&mut OsRng, [0; 32], &item.opening);
++          assert_eq!(L, item.L);
++          proof
++        })
++        .collect::<Vec<_>>();
++      prove_times.push(ms(start.elapsed()));
++      txs.push(Tx { items, proofs });
++    }
++    let (med, min, max) = stats(&prove_times);
++    eprintln!(
++      "DC_PROVE  leg={LEG} part=sal inputs={n} layers=0 runs={RUNS} blinds_median_ms=0 \
++       median_ms={med:.3} min_ms={min:.3} max_ms={max:.3}"
++    );
++
++    let mut bytes = vec![];
++    for proof in &txs[0].proofs {
++      proof.write(&mut bytes).unwrap();
++    }
++    assert_eq!(bytes.len(), n * PROOF_BYTES);
++    eprintln!(
++      "DC_SIZE   leg={LEG} part=sal inputs={n} layers=0 bytes={} formula_bytes={} elements={}",
++      bytes.len(),
++      n * PROOF_BYTES,
++      bytes.len() / 32
++    );
++
++    for (batch, runs) in VERIFY_BATCHES {
++      let mut times = vec![];
++      for _ in 0 .. runs {
++        let start = Instant::now();
++        let ok = verify_txs(&txs, batch, None);
++        times.push(ms(start.elapsed()));
++        assert!(ok, "honest sal proofs did not verify");
++      }
++      let (med, min, max) = stats(&times);
++      eprintln!(
++        "DC_VERIFY leg={LEG} part=sal inputs={n} layers=0 batch={batch} threads=1 runs={runs} \
++         median_ms={med:.3} min_ms={min:.3} max_ms={max:.3} per_proof_ms={:.3}",
++        med / (batch as f64)
++      );
++    }
++
++    if n == 2 {
++      // Flip a bit in the middle byte of the written proofs, then read, verify
++      let mut altered = bytes.clone();
++      altered[bytes.len() / 2] ^= 1;
++      let mut reader = altered.as_slice();
++      let read = (0 .. n)
++        .map(|_| SpendAuthAndLinkability::read(&mut reader))
++        .collect::<Result<Vec<_>, _>>();
++      let rejected = match read {
++        Err(_) => true,
++        Ok(proofs) => !verify_txs(&txs[.. 1], 1, Some(&proofs)),
++      };
++      assert!(rejected, "a tampered sal proof was accepted");
++      eprintln!(
++        "DC_TAMPER leg={LEG} part=sal inputs={n} layers=0 case=byte_middle rejected={rejected}"
++      );
++    }
++  }
++}
+diff --git a/monero-oxide/ringct/fcmp++/src/tests/mod.rs b/monero-oxide/ringct/fcmp++/src/tests/mod.rs
+index 08e96b6..0853c2a 100644
+--- a/monero-oxide/ringct/fcmp++/src/tests/mod.rs
++++ b/monero-oxide/ringct/fcmp++/src/tests/mod.rs
+@@ -1,4 +1,5 @@
+ mod sal;
++mod dc_measure;
+ 
+ use rand_core::OsRng;
+ 

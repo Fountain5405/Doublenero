@@ -1,0 +1,87 @@
+diff --git a/crypto/fcmps/src/diag.rs b/crypto/fcmps/src/diag.rs
+new file mode 100644
+index 0000000..94121e4
+--- /dev/null
++++ b/crypto/fcmps/src/diag.rs
+@@ -0,0 +1,70 @@
++// Part 1 diagnostic (test only, `#[ignore]`): one vector commitment in isolation.
++// Output: DC_DIAG_INFO and DC_DIAG lines on stderr. Run with
++//   DC_CELL=<name> cargo test --release --offline --locked -p full-chain-membership-proofs \
++//     dc_diag -- --ignored --nocapture --test-threads=1
++use std::time::Instant;
++
++use rand_core::OsRng;
++
++use ciphersuite::{group::{ff::Field, Group}, Ciphersuite};
++use helioselene::{Selene, Helios};
++
++const RUNS: usize = 5;
++const SIZES: &[usize] = &[257, 129, 33];
++
++// The `multiexp` version resolved in the workspace Cargo.lock
++fn multiexp_version() -> String {
++  let lock = include_str!("../../../Cargo.lock");
++  let mut lines = lock.lines();
++  while let Some(line) = lines.next() {
++    if line == "name = \"multiexp\"" {
++      return lines.next().unwrap().trim_start_matches("version = ").trim_matches('"').to_string();
++    }
++  }
++  "unknown".to_string()
++}
++
++fn report<C: Ciphersuite>(name: &str, ver: &str)
++where
++  C::G: subtle::ConditionallySelectable,
++{
++  for &n in SIZES {
++    let pairs = (0 .. n)
++      .map(|_| (C::F::random(&mut OsRng), C::G::random(&mut OsRng)))
++      .collect::<Vec<_>>();
++    for method in ["multiexp", "multiexp_vartime", "separate"] {
++      let mut times = vec![];
++      for _ in 0 .. RUNS {
++        let start = Instant::now();
++        let res = match method {
++          "multiexp" => multiexp::multiexp(&pairs),
++          "multiexp_vartime" => multiexp::multiexp_vartime(&pairs),
++          _ => pairs.iter().fold(C::G::identity(), |acc, (s, p)| acc + (*p * *s)),
++        };
++        times.push(start.elapsed().as_secs_f64() * 1000.0);
++        core::hint::black_box(res);
++      }
++      times.sort_by(|a, b| a.partial_cmp(b).unwrap());
++      eprintln!(
++        "DC_DIAG curve={name} pairs={n} method={method} runs={RUNS} median_ms={:.3} min_ms={:.3} \
++         max_ms={:.3} multiexp_ver={ver}",
++        times[RUNS / 2],
++        times[0],
++        times[RUNS - 1]
++      );
++    }
++  }
++}
++
++#[test]
++#[ignore]
++fn dc_diag() {
++  let ver = multiexp_version();
++  let cell = std::env::var("DC_CELL").unwrap_or_else(|_| "unset".to_string());
++  eprintln!(
++    "DC_DIAG_INFO multiexp={ver} debug_assertions={} cell={cell}",
++    cfg!(debug_assertions)
++  );
++  report::<Selene>("selene", &ver);
++  report::<Helios>("helios", &ver);
++}
+diff --git a/crypto/fcmps/src/lib.rs b/crypto/fcmps/src/lib.rs
+index b05ad08..48de215 100644
+--- a/crypto/fcmps/src/lib.rs
++++ b/crypto/fcmps/src/lib.rs
+@@ -1002,3 +1002,6 @@ where
+     writer.write_all(&self.root_blind_pok)
+   }
+ }
++
++#[cfg(test)]
++mod diag;

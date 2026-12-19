@@ -1,0 +1,5 @@
+RuntimeMaxUSec=4h 30min
+OOMPolicy=continue
+MemoryMax=8589934592
+MemorySwapMax=0
+Nice=0

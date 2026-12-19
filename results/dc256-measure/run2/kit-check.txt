@@ -1,0 +1,5 @@
+monero-oxide-676a83a1cdcc.tgz: OK
+dc-measure.patch: OK
+run-dc.sh: OK
+helioselene383.patch: OK
+run-on-timing-machine.sh: OK

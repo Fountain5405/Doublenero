@@ -1,0 +1,30 @@
+patching file Cargo.lock
+patching file Cargo.toml
+patching file crypto/helioselene383/Cargo.toml
+patching file crypto/helioselene383/LICENSE
+patching file crypto/helioselene383/README.md
+patching file crypto/helioselene383/benches/helioselene383.rs
+patching file crypto/helioselene383/src/ciphersuite.rs
+patching file crypto/helioselene383/src/field.rs
+patching file crypto/helioselene383/src/lib.rs
+patching file crypto/helioselene383/src/point.rs
+patching file crypto/helioselene383/tests/common/vectors.rs
+patching file crypto/helioselene383/tests/field.rs
+patching file crypto/helioselene383/tests/point.rs
+patch helioselene383-as-tested.patch exit 0
+patching file Cargo.lock
+patching file crypto/fcmps/Cargo.toml
+patching file crypto/fcmps/src/lib.rs
+patching file crypto/fcmps/src/prover/mod.rs
+patching file crypto/fcmps/src/tape.rs
+patching file crypto/fcmps/src/tests.rs
+patch port.patch exit 0
+patching file crypto/fcmps/src/dc_measure.rs
+patching file crypto/fcmps/src/lib.rs
+patching file crypto/fcmps/src/tests.rs
+patch dc383-measure.patch exit 0
+patching file crypto/fcmps/src/dc_measure.rs
+patch cell383.patch exit 0
+patching file Cargo.lock
+patching file Cargo.toml
+patch stressnet-383.patch exit 0

@@ -1,0 +1,42 @@
+    Finished `bench` profile [optimized] target(s) in 0.04s
+     Running benches/chain.rs (target/release/deps/chain-35e53e732a054f8d)
+MULCHAIN field=HelioseleneField iters=2000000 reps=21 median_ns=20.335 min_ns=20.333 max_ns=20.344
+CHAIN type=HelioseleneField op=mul iters=2000000 reps=21 median_ns=21.628
+CHAIN type=HelioseleneField op=square iters=2000000 reps=21 median_ns=18.420
+CHAIN type=HelioseleneField op=add iters=10000000 reps=21 median_ns=4.035
+CHAIN type=HelioseleneField op=invert iters=20000 reps=21 median_ns=4866.646
+CHAIN type=HelioseleneField op=decode iters=2000000 reps=21 median_ns=7.225
+MULCHAIN field=Field25519 iters=2000000 reps=21 median_ns=31.138 min_ns=31.038 max_ns=31.153
+CHAIN type=Field25519 op=mul iters=2000000 reps=21 median_ns=34.766
+CHAIN type=Field25519 op=square iters=2000000 reps=21 median_ns=32.746
+CHAIN type=Field25519 op=add iters=10000000 reps=21 median_ns=16.479
+CHAIN type=Field25519 op=invert iters=20000 reps=21 median_ns=13129.865
+CHAIN type=Field25519 op=decode iters=2000000 reps=21 median_ns=29.776
+MULCHAIN field=FieldP iters=2000000 reps=21 median_ns=69.298 min_ns=68.865 max_ns=70.055
+CHAIN type=FieldP op=mul iters=2000000 reps=21 median_ns=73.257
+CHAIN type=FieldP op=square iters=2000000 reps=21 median_ns=68.161
+CHAIN type=FieldP op=add iters=10000000 reps=21 median_ns=18.360
+CHAIN type=FieldP op=invert iters=20000 reps=21 median_ns=13984.068
+CHAIN type=FieldP op=decode iters=2000000 reps=21 median_ns=72.287
+MULCHAIN field=FieldQ iters=2000000 reps=21 median_ns=69.393 min_ns=69.070 max_ns=69.828
+CHAIN type=FieldQ op=mul iters=2000000 reps=21 median_ns=73.327
+CHAIN type=FieldQ op=square iters=2000000 reps=21 median_ns=67.879
+CHAIN type=FieldQ op=add iters=10000000 reps=21 median_ns=18.370
+CHAIN type=FieldQ op=invert iters=20000 reps=21 median_ns=13963.418
+CHAIN type=FieldQ op=decode iters=2000000 reps=21 median_ns=72.417
+CHAIN type=HeliosPoint op=padd iters=100000 reps=21 median_ns=488.163
+CHAIN type=HeliosPoint op=pdbl iters=100000 reps=21 median_ns=312.623
+CHAIN type=HeliosPoint op=pmul iters=1000 reps=21 median_ns=119535.239
+CHAIN type=HeliosPoint op=decode iters=10000 reps=21 median_ns=13441.309
+CHAIN type=SelenePoint op=padd iters=100000 reps=21 median_ns=383.133
+CHAIN type=SelenePoint op=pdbl iters=100000 reps=21 median_ns=263.087
+CHAIN type=SelenePoint op=pmul iters=1000 reps=21 median_ns=97895.561
+CHAIN type=SelenePoint op=decode iters=10000 reps=21 median_ns=6285.662
+CHAIN type=Helios383Point op=padd iters=100000 reps=21 median_ns=1088.197
+CHAIN type=Helios383Point op=pdbl iters=100000 reps=21 median_ns=718.242
+CHAIN type=Helios383Point op=pmul iters=1000 reps=21 median_ns=388547.996
+CHAIN type=Helios383Point op=decode iters=10000 reps=21 median_ns=48546.183
+CHAIN type=Selene383Point op=padd iters=100000 reps=21 median_ns=1091.041
+CHAIN type=Selene383Point op=pdbl iters=100000 reps=21 median_ns=720.370
+CHAIN type=Selene383Point op=pmul iters=1000 reps=21 median_ns=389744.854
+CHAIN type=Selene383Point op=decode iters=10000 reps=21 median_ns=41094.529

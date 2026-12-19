@@ -1,0 +1,55 @@
+warning: variant `InconsistentWitness` is never constructed
+   --> crypto/generalized-bulletproofs/src/inner_product.rs:101:3
+    |
+ 93 | pub(crate) enum IpProveError {
+    |                 ------------ variant in this enum
+...
+101 |   InconsistentWitness,
+    |   ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `IpProveError` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `generalized-bulletproofs` (lib) generated 1 warning
+warning: use of deprecated method `blake2::digest::generic_array::GenericArray::<T, N>::as_slice`: please upgrade to generic-array 1.x
+  --> crypto/helioselene/src/ciphersuite.rs:35:34
+   |
+35 |     uniform.copy_from_slice(hash.as_slice());
+   |                                  ^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `blake2::digest::generic_array::GenericArray::<T, N>::as_slice`: please upgrade to generic-array 1.x
+  --> crypto/helioselene/src/ciphersuite.rs:74:34
+   |
+74 |     uniform.copy_from_slice(hash.as_slice());
+   |                                  ^^^^^^^^
+
+warning: use of deprecated method `blake2::digest::generic_array::GenericArray::<T, N>::as_slice`: please upgrade to generic-array 1.x
+  --> crypto/helioselene383/src/ciphersuite.rs:37:34
+   |
+37 |     uniform.copy_from_slice(hash.as_slice());
+   |                                  ^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `blake2::digest::generic_array::GenericArray::<T, N>::as_slice`: please upgrade to generic-array 1.x
+  --> crypto/helioselene383/src/ciphersuite.rs:76:34
+   |
+76 |     uniform.copy_from_slice(hash.as_slice());
+   |                                  ^^^^^^^^
+
+warning: `helioselene` (lib) generated 2 warnings
+warning: `helioselene383` (lib) generated 2 warnings
+warning: value assigned to `mark` is never read
+   --> crypto/fcmps/src/lib.rs:795:7
+    |
+795 |       mark = std::time::Instant::now();
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `full-chain-membership-proofs` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.07s
+  Executable unittests src/lib.rs (target/release/deps/full_chain_membership_proofs-fc55aadfa2093e2b)

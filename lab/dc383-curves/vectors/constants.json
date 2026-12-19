@@ -1,0 +1,54 @@
+{
+ "curves": {
+  "helios383": {
+   "a": "-3",
+   "b": "31a22a46e82b5459d6db167cb8fa8285635d87cfc0cd201a805e9dd0a902eeb5ea0cb6d3899e561f8ee3d981197a258b",
+   "b_is_square": false,
+   "base_field": "p",
+   "gx": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+   "gy": "3be74c3c20b78d894519dd3111f595e1265e857ae28446328302c1c150a003b216d17a7061a5fc36ea776719b5ce1396",
+   "order": "7fffffffffffffffffffffffffffffffffffffffffffffffb63ee99829cad5ad95c413bf422c18410871b8078482190f",
+   "scalar_field": "q"
+  },
+  "selene383": {
+   "a": "-3",
+   "b": "3395a9535f30e5b3bcc8f3711c301f0863ce8ffc0fd8f8baecf318df1a21fe0bf20f413e8251ec46e8d62e407ecd8710",
+   "b_is_square": false,
+   "base_field": "q",
+   "gx": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+   "gy": "3e3c81f4594f185e26b07ab30f7f5b2e1375242820f08b13f378009667f5235076be774d9b0bb48d31a0f9dca422feee",
+   "order": "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff45",
+   "scalar_field": "p"
+  }
+ },
+ "fields": {
+  "p": {
+   "delta": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010",
+   "modulus": "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff45",
+   "non_residue": 2,
+   "root_of_unity": "24617df95ff4730f48097cfdb015c9a42247112994425c260e338b12dde4b0a4da30b000cb8732e0d43bd5336eddd6da",
+   "root_of_unity_inv": "5b9e8206a00b8cf0b7f683024fea365bddb8eed66bbda3d9f1cc74ed221b4f5b25cf4fff3478cd1f2bc42acc9122286b",
+   "s": 2,
+   "t": "1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd1",
+   "t_minus_1_over_2": "0fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe8",
+   "two_inv": "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffa3"
+  },
+  "q": {
+   "delta": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000019",
+   "modulus": "7fffffffffffffffffffffffffffffffffffffffffffffffb63ee99829cad5ad95c413bf422c18410871b8078482190f",
+   "non_residue": 5,
+   "root_of_unity": "7fffffffffffffffffffffffffffffffffffffffffffffffb63ee99829cad5ad95c413bf422c18410871b8078482190e",
+   "root_of_unity_inv": "7fffffffffffffffffffffffffffffffffffffffffffffffb63ee99829cad5ad95c413bf422c18410871b8078482190e",
+   "s": 1,
+   "t": "3fffffffffffffffffffffffffffffffffffffffffffffffdb1f74cc14e56ad6cae209dfa1160c208438dc03c2410c87",
+   "t_minus_1_over_2": "1fffffffffffffffffffffffffffffffffffffffffffffffed8fba660a72b56b657104efd08b0610421c6e01e1208643",
+   "two_inv": "3fffffffffffffffffffffffffffffffffffffffffffffffdb1f74cc14e56ad6cae209dfa1160c208438dc03c2410c88"
+  }
+ },
+ "notes": [
+  "All numbers are 96 hex digits, big-endian, except s and non_residue (decimal).",
+  "non_residue is the smallest quadratic non-residue. It is used as MULTIPLICATIVE_GENERATOR. It is NOT shown to generate the whole multiplicative group (that needs the factors of modulus - 1).",
+  "root_of_unity = non_residue^t, delta = non_residue^(2^s), with modulus - 1 = 2^s * t, t odd.",
+  "Primality is a 24-base Miller-Rabin result, not a proof."
+ ]
+}
