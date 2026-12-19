@@ -23,11 +23,15 @@ Status: the draft note was finished on 2026-12-19, a day after the study started
 
 ## Where the code is
 
-There is no source tree to build here. Everything that was compiled and timed is a set of **patches against upstream `monero-oxide`** (branch `fcmp++`), pinned to a commit, plus the scripts that ran them. Upstream's own source, the downloaded dependencies and the built programs are not in this repository.
+**To rerun the measurements, follow `REPRODUCE.md`.** It gives the steps from a fresh clone of upstream: which commit, which patches in which order, the commands, and which result file to compare with.
+
+**To read the 383-bit curve code, open `code/helioselene383/`.** It is a readable copy of the files the curve patch adds; `code/README.md` says how to check that the copy equals the patch.
+
+Everything that was compiled and timed is a set of **patches against upstream `monero-oxide`** (branch `fcmp++`), pinned to a commit, plus the scripts that ran them. Upstream's own source, the downloaded dependencies and the built programs are not in this repository.
 
 | What | Where |
 |---|---|
-| The 383-bit curve crate (two fields, two curves) | `results/dc383-curves/helioselene383.patch`; its tests and test vectors, written before the crate, are in `lab/dc383-curves/tests/` and `lab/dc383-curves/vectors/`; its bench is in `results/dc383-curves/bench/` |
+| The 383-bit curve crate (two fields, two curves) | `results/dc383-curves/helioselene383.patch`, with a readable copy in `code/helioselene383/`; its tests and test vectors, written before the crate, are in `lab/dc383-curves/tests/` and `lab/dc383-curves/vectors/`; its bench is in `results/dc383-curves/bench/` |
 | The port of upstream's membership proof onto those curves | `results/dc383-fcmp/build/port.patch` |
 | The measuring harness (sizes, times, tamper cases), 256-bit | `results/dc256-recheck/kit/dc-measure.patch`, with `harness-A.patch` and `harness-C.patch` for the two upstream revisions |
 | The same harness on the 383-bit port | `results/dc383-fcmp/build/dc383-measure.patch` and `results/dc383-fcmp/run3-kit/cell383.patch` |
