@@ -1,0 +1,23 @@
+$ compare_dc.py c/dc-lines.txt $STUDY/results/dc383-fcmp/run3/out/383-A-stressnet/dc-lines.txt
+DC_SIZE: ours 6, published 6, IDENTICAL
+DC_ROWS: ours 6, published 6, IDENTICAL
+DC_TAMPER: ours 37, published 37, IDENTICAL
+DC_INFO differences: none
+rejected=false lines: ours 0
+DC_PROVE median_ms: 6 matched (0 unmatched); % change ours vs published: median -0.29%, range -1.07% .. +0.15%
+    fcmp 2x8: 8290.1 vs 8352.2 ms (-0.74%)
+    fcmp 1x8: 3323.4 vs 3328.4 ms (-0.15%)
+    fcmp 4x8: 17721.5 vs 17913.0 ms (-1.07%)
+    fcmp 8x8: 33900.2 vs 33850.4 ms (+0.15%)
+    fcmp 2x6: 7241.8 vs 7290.2 ms (-0.67%)
+    fcmp 2x7: 7891.7 vs 7915.0 ms (-0.29%)
+DC_PROVE blinds_median_ms: 6 matched (0 unmatched); % change ours vs published: median +0.07%, range -0.07% .. +0.21%
+    fcmp 2x8: 33419.7 vs 33350.5 ms (+0.21%)
+    fcmp 1x8: 16688.1 vs 16694.7 ms (-0.04%)
+    fcmp 4x8: 66789.3 vs 66817.6 ms (-0.04%)
+    fcmp 8x8: 133613.1 vs 133371.8 ms (+0.18%)
+    fcmp 2x6: 27836.2 vs 27815.6 ms (+0.07%)
+    fcmp 2x7: 30596.4 vs 30618.3 ms (-0.07%)
+DC_VERIFY median_ms: 30 matched (0 unmatched); % change ours vs published: median -0.81%, range -1.80% .. +0.52%
+DC_PHASE ms: 41 matched (0 unmatched); % change ours vs published: median -0.16%, range -20.27% .. +86.68%
+EXACT-FIELDS MATCH

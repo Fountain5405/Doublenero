@@ -1,0 +1,67 @@
+cwd: <workdir>
+$ python3 -I "$STUDY/tools/cell_table.py" A-stressnet-study=A-stressnet-study/dc-lines.txt 383-A-stressnet=383-A-stressnet/dc-lines.txt
+| what | quantity (ms) | A-stressnet-study | 383-A-stressnet |
+|---|---|---|---|
+| fcmp, 2 inputs, 8 layers | prepare blinds | 7,706.4 | 33,419.7 |
+| fcmp, 2 inputs, 8 layers | prove | 1,771.3 | 8,290.1 |
+| fcmp, 2 inputs, 8 layers | verify alone | 36.88 | 160.9 |
+| fcmp, 2 inputs, 8 layers | verify, batch of 4, per proof | 17.58 | 79.27 |
+| fcmp, 2 inputs, 8 layers | verify, batch of 16, per proof | 12.74 | 58.86 |
+| fcmp, 2 inputs, 8 layers | verify, batch of 64, per proof | 11.55 | 53.83 |
+| fcmp, 2 inputs, 8 layers | verify, 6 threads each a batch of 16, per proof | 2.24 | 9.98 |
+| fcmp, 1 inputs, 8 layers | prepare blinds | 3,849.7 | 16,688.1 |
+| fcmp, 1 inputs, 8 layers | prove | 690.6 | 3,323.4 |
+| fcmp, 1 inputs, 8 layers | verify alone | 22.92 | 105.7 |
+| fcmp, 1 inputs, 8 layers | verify, batch of 4, per proof | 11.59 | 55.05 |
+| fcmp, 1 inputs, 8 layers | verify, batch of 16, per proof | 8.56 | 42.38 |
+| fcmp, 1 inputs, 8 layers | verify, batch of 64, per proof | 7.83 | 39.24 |
+| fcmp, 1 inputs, 8 layers | verify, 6 threads each a batch of 16, per proof | 1.55 | 7.10 |
+| fcmp, 4 inputs, 8 layers | prepare blinds | 15,401.6 | 66,789.3 |
+| fcmp, 4 inputs, 8 layers | prove | 3,670.0 | 17,721.5 |
+| fcmp, 4 inputs, 8 layers | verify alone | 63.76 | 271.0 |
+| fcmp, 4 inputs, 8 layers | verify, batch of 4, per proof | 29.84 | 127.8 |
+| fcmp, 4 inputs, 8 layers | verify, batch of 16, per proof | 21.39 | 92.15 |
+| fcmp, 4 inputs, 8 layers | verify, batch of 64, per proof | 19.31 | 83.31 |
+| fcmp, 4 inputs, 8 layers | verify, 6 threads each a batch of 16, per proof | 3.96 | 15.76 |
+| fcmp, 8 inputs, 8 layers | prepare blinds | 30,847.9 | 133,613.1 |
+| fcmp, 8 inputs, 8 layers | prove | 7,065.7 | 33,900.2 |
+| fcmp, 8 inputs, 8 layers | verify alone | 118.9 | 494.1 |
+| fcmp, 8 inputs, 8 layers | verify, batch of 4, per proof | 55.77 | 228.9 |
+| fcmp, 8 inputs, 8 layers | verify, batch of 16, per proof | 39.84 | 162.6 |
+| fcmp, 8 inputs, 8 layers | verify, batch of 64, per proof | 35.94 | 146.2 |
+| fcmp, 8 inputs, 8 layers | verify, 6 threads each a batch of 16, per proof | 7.30 | 27.67 |
+| fcmp, 2 inputs, 6 layers | prepare blinds | 6,526.6 | 27,836.2 |
+| fcmp, 2 inputs, 6 layers | prove | 1,554.3 | 7,241.8 |
+| fcmp, 2 inputs, 6 layers | verify alone | 35.16 | 152.2 |
+| fcmp, 2 inputs, 6 layers | verify, batch of 4, per proof | 15.85 | 70.55 |
+| fcmp, 2 inputs, 6 layers | verify, batch of 16, per proof | 11.03 | 50.15 |
+| fcmp, 2 inputs, 6 layers | verify, batch of 64, per proof | 9.82 | 45.06 |
+| fcmp, 2 inputs, 6 layers | verify, 6 threads each a batch of 16, per proof | 1.93 | 8.55 |
+| fcmp, 2 inputs, 7 layers | prepare blinds | 7,150.2 | 30,596.4 |
+| fcmp, 2 inputs, 7 layers | prove | 1,698.8 | 7,891.7 |
+| fcmp, 2 inputs, 7 layers | verify alone | 36.02 | 155.9 |
+| fcmp, 2 inputs, 7 layers | verify, batch of 4, per proof | 16.69 | 74.26 |
+| fcmp, 2 inputs, 7 layers | verify, batch of 16, per proof | 11.87 | 53.86 |
+| fcmp, 2 inputs, 7 layers | verify, batch of 64, per proof | 10.66 | 48.76 |
+| fcmp, 2 inputs, 7 layers | verify, 6 threads each a batch of 16, per proof | 2.08 | 9.19 |
+| sal, 1 inputs | prove | 0.43 | not run |
+| sal, 1 inputs | verify alone | 0.55 | not run |
+| sal, 1 inputs | verify, batch of 16, per proof | 0.44 | not run |
+| sal, 1 inputs | verify, batch of 64, per proof | 0.40 | not run |
+| sal, 2 inputs | prove | 0.86 | not run |
+| sal, 2 inputs | verify alone | 1.10 | not run |
+| sal, 2 inputs | verify, batch of 16, per proof | 0.84 | not run |
+| sal, 2 inputs | verify, batch of 64, per proof | 0.79 | not run |
+| sal, 4 inputs | prove | 1.73 | not run |
+| sal, 4 inputs | verify alone | 2.00 | not run |
+| sal, 4 inputs | verify, batch of 16, per proof | 1.61 | not run |
+| sal, 4 inputs | verify, batch of 64, per proof | 1.55 | not run |
+| sal, 8 inputs | prove | 3.47 | not run |
+| sal, 8 inputs | verify alone | 3.71 | not run |
+| sal, 8 inputs | verify, batch of 16, per proof | 3.14 | not run |
+| sal, 8 inputs | verify, batch of 64, per proof | 3.11 | not run |
+| bpplus, 2 inputs | prove | 15.04 | not run |
+| bpplus, 2 inputs | verify alone | 3.02 | not run |
+| bpplus, 2 inputs | verify, batch of 16, per proof | 1.72 | not run |
+| bpplus, 2 inputs | verify, batch of 64, per proof | 1.65 | not run |
+# exit 0

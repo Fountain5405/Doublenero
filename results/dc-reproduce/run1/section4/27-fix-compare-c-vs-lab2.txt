@@ -1,0 +1,11 @@
+cwd: <workdir>/383-A-stressnet
+$ python3 -I "$STUDY/tools/compare_runs.py" dc-lines.txt "$STUDY/results/dc383-fcmp/run3/out/383-A-stressnet/dc-lines-2.txt"
+42 timing medians compared; largest changes, run 2 against run 1:
+  +1.53%  DC_VERIFY 383 fcmp 2 8 16 6
+  +1.32%  DC_VERIFY 383 fcmp 1 8 1 1
+  +1.20%  DC_VERIFY 383 fcmp 2 6 1 1
+  +1.12%  DC_PROVE 383 fcmp 2 8
+  +1.05%  DC_VERIFY 383 fcmp 2 6 4 1
+  +0.94%  DC_VERIFY 383 fcmp 2 6 16 1
+sizes, rows and tamper lines identical
+# exit 0

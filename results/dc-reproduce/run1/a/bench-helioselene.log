@@ -1,0 +1,15 @@
+   Compiling helioselene v0.1.0 (<workdir>/curves/crypto/helioselene)
+    Finished `bench` profile [optimized] target(s) in 1.48s
+     Running benches/helioselene.rs (target/release/deps/helioselene-e38001eceaa2893c)
+Selene Point add        took   2941404687 ticks
+Selene Point add        took          755 milliseconds
+helioselene mul         took   3515004597 ticks
+helioselene mul         took          902 milliseconds
+helioselene invert      took   3795895935 ticks
+helioselene invert      took          975 milliseconds
+Selene Point from_bytes took   2451616011 ticks
+Selene Point from_bytes took          629 milliseconds
+helioselene add         took   3515252364 ticks
+helioselene add         took          903 milliseconds
+helioselene sub         took   3515837441 ticks
+helioselene sub         took          903 milliseconds

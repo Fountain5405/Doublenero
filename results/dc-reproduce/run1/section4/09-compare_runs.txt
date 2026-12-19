@@ -1,0 +1,4 @@
+cwd: <workdir>
+$ python3 -I tools/compare_runs.py dc-lines.txt dc-lines-2.txt
+python3: can't open file '<workdir>/tools/compare_runs.py': [Errno 2] No such file or directory
+# exit 2

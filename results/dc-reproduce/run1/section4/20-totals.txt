@@ -1,0 +1,4 @@
+cwd: <workdir>
+$ python3 -I tools/totals.py --dc256 A-stressnet-study/dc-lines.txt --dc383 383-A-stressnet/dc-lines.txt
+python3: can't open file '<workdir>/tools/totals.py': [Errno 2] No such file or directory
+# exit 2

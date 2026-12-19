@@ -1,0 +1,9 @@
+$ STUDY=<workdir>/study/doublenero
+$ git clone https://github.com/monero-oxide/monero-oxide upstream
+# exit 0
+$ (added) cd curves && cargo fetch --locked
+# exit 0
+$ (added) cd A-stressnet-study && cargo fetch --locked
+# exit 0
+$ (added) cd 383-A-stressnet && cargo fetch --locked
+# exit 0

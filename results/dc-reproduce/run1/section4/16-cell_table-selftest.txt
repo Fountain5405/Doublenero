@@ -1,0 +1,4 @@
+cwd: <workdir>/study/doublenero
+$ python3 -I tools/cell_table.py --selftest
+selftest ok
+# exit 0

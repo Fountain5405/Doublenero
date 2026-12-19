@@ -1,0 +1,55 @@
+cwd: <workdir>
+$ python3 -I "$STUDY/tools/leg_ratios.py" A-stressnet-study/dc-lines.txt 383-A-stressnet/dc-lines.txt
+| membership proof only | 256-bit leg | 383-bit leg, our port | 383 / 256 | how obtained |
+|---|---|---|---|---|
+| 1 inputs, 8 layers: prepare blinds, s | 3.85 | 16.69 | 4.33 | measured (256); measured on our port (383); ratio computed |
+| 1 inputs, 8 layers: prove, s | 0.69 | 3.32 | 4.81 | measured (256); measured on our port (383); ratio computed |
+| 1 inputs, 8 layers: verify alone, ms | 22.92 | 105.71 | 4.61 | measured (256); measured on our port (383); ratio computed |
+| 1 inputs, 8 layers: verify, batch of 4, per proof, ms | 11.59 | 55.05 | 4.75 | measured (256); measured on our port (383); ratio computed |
+| 1 inputs, 8 layers: verify, batch of 16, per proof, ms | 8.56 | 42.38 | 4.95 | measured (256); measured on our port (383); ratio computed |
+| 1 inputs, 8 layers: verify, 6 threads each a batch of 16, per proof, ms | 1.55 | 7.10 | 4.58 | measured (256); measured on our port (383); ratio computed |
+| 1 inputs, 8 layers: verify, batch of 64, per proof, ms | 7.83 | 39.24 | 5.01 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 8 layers: prepare blinds, s | 7.71 | 33.42 | 4.34 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 8 layers: prove, s | 1.77 | 8.29 | 4.68 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 8 layers: verify alone, ms | 36.88 | 160.93 | 4.36 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 8 layers: verify, batch of 4, per proof, ms | 17.58 | 79.27 | 4.51 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 8 layers: verify, batch of 16, per proof, ms | 12.74 | 58.86 | 4.62 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 8 layers: verify, 6 threads each a batch of 16, per proof, ms | 2.24 | 9.98 | 4.45 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 8 layers: verify, batch of 64, per proof, ms | 11.55 | 53.83 | 4.66 | measured (256); measured on our port (383); ratio computed |
+| 4 inputs, 8 layers: prepare blinds, s | 15.40 | 66.79 | 4.34 | measured (256); measured on our port (383); ratio computed |
+| 4 inputs, 8 layers: prove, s | 3.67 | 17.72 | 4.83 | measured (256); measured on our port (383); ratio computed |
+| 4 inputs, 8 layers: verify alone, ms | 63.76 | 270.98 | 4.25 | measured (256); measured on our port (383); ratio computed |
+| 4 inputs, 8 layers: verify, batch of 4, per proof, ms | 29.84 | 127.82 | 4.28 | measured (256); measured on our port (383); ratio computed |
+| 4 inputs, 8 layers: verify, batch of 16, per proof, ms | 21.39 | 92.15 | 4.31 | measured (256); measured on our port (383); ratio computed |
+| 4 inputs, 8 layers: verify, 6 threads each a batch of 16, per proof, ms | 3.96 | 15.76 | 3.98 | measured (256); measured on our port (383); ratio computed |
+| 4 inputs, 8 layers: verify, batch of 64, per proof, ms | 19.31 | 83.31 | 4.31 | measured (256); measured on our port (383); ratio computed |
+| 8 inputs, 8 layers: prepare blinds, s | 30.85 | 133.61 | 4.33 | measured (256); measured on our port (383); ratio computed |
+| 8 inputs, 8 layers: prove, s | 7.07 | 33.90 | 4.80 | measured (256); measured on our port (383); ratio computed |
+| 8 inputs, 8 layers: verify alone, ms | 118.85 | 494.12 | 4.16 | measured (256); measured on our port (383); ratio computed |
+| 8 inputs, 8 layers: verify, batch of 4, per proof, ms | 55.77 | 228.93 | 4.11 | measured (256); measured on our port (383); ratio computed |
+| 8 inputs, 8 layers: verify, batch of 16, per proof, ms | 39.84 | 162.60 | 4.08 | measured (256); measured on our port (383); ratio computed |
+| 8 inputs, 8 layers: verify, 6 threads each a batch of 16, per proof, ms | 7.30 | 27.67 | 3.79 | measured (256); measured on our port (383); ratio computed |
+| 8 inputs, 8 layers: verify, batch of 64, per proof, ms | 35.94 | 146.17 | 4.07 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 7 layers: prepare blinds, s | 7.15 | 30.60 | 4.28 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 7 layers: prove, s | 1.70 | 7.89 | 4.65 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 7 layers: verify alone, ms | 36.02 | 155.92 | 4.33 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 7 layers: verify, batch of 4, per proof, ms | 16.69 | 74.26 | 4.45 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 7 layers: verify, batch of 16, per proof, ms | 11.87 | 53.86 | 4.54 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 7 layers: verify, 6 threads each a batch of 16, per proof, ms | 2.08 | 9.19 | 4.42 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 7 layers: verify, batch of 64, per proof, ms | 10.66 | 48.76 | 4.57 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 6 layers: prepare blinds, s | 6.53 | 27.84 | 4.27 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 6 layers: prove, s | 1.55 | 7.24 | 4.66 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 6 layers: verify alone, ms | 35.16 | 152.16 | 4.33 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 6 layers: verify, batch of 4, per proof, ms | 15.85 | 70.55 | 4.45 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 6 layers: verify, batch of 16, per proof, ms | 11.03 | 50.15 | 4.54 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 6 layers: verify, 6 threads each a batch of 16, per proof, ms | 1.93 | 8.55 | 4.42 | measured (256); measured on our port (383); ratio computed |
+| 2 inputs, 6 layers: verify, batch of 64, per proof, ms | 9.82 | 45.06 | 4.59 | measured (256); measured on our port (383); ratio computed |
+
+| inside one proof (2 inputs, 8 layers) | 256-bit leg, s | 383-bit leg, our port, s | 383 / 256 | how obtained |
+|---|---|---|---|---|
+| c1 | 0.493 | 1.934 | 3.92 | measured (256); measured on our port (383) |
+| c2 | 0.239 | 1.011 | 4.22 | measured (256); measured on our port (383) |
+| circuit | 0.010 | 0.031 | 3.12 | measured (256); measured on our port (383) |
+| commit | 1.017 | 5.299 | 5.21 | measured (256); measured on our port (383) |
+| tapes | 0.011 | 0.005 | 0.47 | measured (256); measured on our port (383) |
+# exit 0

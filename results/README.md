@@ -15,6 +15,7 @@ Everything the note (`../README.md`) cites is in this folder. Each sub-folder ha
 | `dc383-curves/` | Our Helios-383 and Selene-383 crate, the tests written before it, its logs, and a chained arithmetic bench | measured |
 | `dc383-fcmp/` | The 383-bit leg: upstream's membership proof ported onto that crate, sized and timed on the same machine. `run1/` and `run2/` are the slow build; **`run3/` is the stressnet build and is what the note uses** | measured on our port |
 | `stressnet-txsize/` | Transaction sizes seen on the FCMP++ stressnet by the lab's monitor, against our byte model | relayed from the lab; comparison computed |
+| `dc-reproduce/` | The lab following `../REPRODUCE.md` from a fresh clone of upstream: every build step worked as written and the output matched the published files; the table-making commands failed and were corrected | relayed from the lab; sizes, rows, tamper results and the corrected commands checked here |
 | `totals/` | Whole-transaction bytes and times (`tables.md`), the byte model (`tx-model.md`), other costs (`other-costs.md`) | computed, scaled, estimated; each row says which |
 | `code-reading/` | A reading of jberman's public `fcmp++-384` branch | read by AI readers; line counts computed |
 | `link-sketch.md` | The link between the legs, and dropping a leg | argued, on paper |

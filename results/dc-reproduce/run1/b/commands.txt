@@ -1,0 +1,12 @@
+$ git clone upstream A-stressnet-study && cd A-stressnet-study
+# exit 0
+$ git checkout 676a83a1cdcc574241025cca099c560e2899b498
+# exit 0
+$ patch -p1 -d . < "$STUDY/results/dc256-measure/dc-measure.patch"
+# exit 0
+$ patch -p1 -d . < "$STUDY/results/dc256-recheck/kit/stressnet-A.patch"
+# exit 0
+$ sed -e 's/ CARGO_NET_OFFLINE=true//' -e 's/ --offline//' "$STUDY/results/dc256-recheck/kit/run-dc.sh" > ../run-dc-online.sh
+# exit 0
+$ DC_CELL=A-stressnet-study bash ../run-dc-online.sh dc-lines.txt
+# exit 0

@@ -1,0 +1,15 @@
+   Compiling helioselene383 v0.1.0 (<workdir>/curves/crypto/helioselene383)
+    Finished `bench` profile [optimized] target(s) in 0.13s
+     Running benches/helioselene383.rs (target/release/deps/helioselene383-e73d0df7bd6be51d)
+Selene383 Point add     took   8460875787 ticks
+Selene383 Point add     took         2173 milliseconds
+helioselene383 mul      took 504035343864 ticks
+helioselene383 mul      took       129483 milliseconds
+helioselene383 invert   took  10850652812 ticks
+helioselene383 invert   took         2787 milliseconds
+Selene383 Point from_bytes took  16090467042 ticks
+Selene383 Point from_bytes took         4133 milliseconds
+helioselene383 add      took  68759691663 ticks
+helioselene383 add      took        17663 milliseconds
+helioselene383 sub      took  53058817968 ticks
+helioselene383 sub      took        13630 milliseconds

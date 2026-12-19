@@ -1,0 +1,18 @@
+$ git clone upstream 383-A-stressnet && cd 383-A-stressnet
+# exit 0
+$ git checkout 676a83a1cdcc574241025cca099c560e2899b498
+# exit 0
+$ patch -p1 -d . < "$STUDY/results/dc383-curves/helioselene383.patch"
+# exit 0
+$ patch -p1 -d . < "$STUDY/results/dc383-fcmp/build/port.patch"
+# exit 0
+$ patch -p1 -d . < "$STUDY/results/dc383-fcmp/build/dc383-measure.patch"
+# exit 0
+$ patch -p1 -d . < "$STUDY/results/dc383-fcmp/run3-kit/cell383.patch"
+# exit 0
+$ patch -p1 -d . < "$STUDY/results/dc383-fcmp/run3-kit/stressnet-383.patch"
+# exit 0
+$ sed -e 's/ CARGO_NET_OFFLINE=true//' -e 's/ --offline//' "$STUDY/results/dc383-fcmp/run3-kit/run-dc383.sh" > ../run-dc383-online.sh
+# exit 0
+$ DC_CELL=383-A-stressnet SKIP_UPSTREAM=1 bash ../run-dc383-online.sh dc-lines.txt
+# exit 0

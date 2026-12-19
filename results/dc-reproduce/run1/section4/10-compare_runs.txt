@@ -1,0 +1,8 @@
+cwd: <workdir>/study/doublenero
+$ python3 -I tools/compare_runs.py dc-lines.txt dc-lines-2.txt
+Traceback (most recent call last):
+  File "<workdir>/study/doublenero/tools/compare_runs.py", line 70, in <module>
+    problems, changes = compare(open(sys.argv[1]).read().splitlines(), open(sys.argv[2]).read().splitlines())
+                                ^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'dc-lines.txt'
+# exit 1

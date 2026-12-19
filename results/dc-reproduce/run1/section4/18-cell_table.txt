@@ -1,0 +1,11 @@
+cwd: <workdir>/study/doublenero
+$ python3 -I tools/cell_table.py NAME=FILE NAME=FILE
+Traceback (most recent call last):
+  File "<workdir>/study/doublenero/tools/cell_table.py", line 138, in <module>
+    sys.exit(main(sys.argv[1:]))
+             ^^^^^^^^^^^^^^^^^^
+  File "<workdir>/study/doublenero/tools/cell_table.py", line 128, in main
+    with open(path) as handle:
+         ^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'FILE'
+# exit 1

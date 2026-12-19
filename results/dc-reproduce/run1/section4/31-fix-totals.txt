@@ -1,0 +1,163 @@
+cwd: <workdir>
+$ python3 -I "$STUDY/tools/totals.py" --dc256 A-stressnet-study/dc-lines.txt --dc383 383-A-stressnet/dc-lines.txt
+### 1 inputs, 2 outputs, 8 tree layers
+
+| bytes | 256 only | 383 only | both | label |
+|---|---|---|---|---|
+| input headers | 3 | 3 | 3 | estimated |
+| key images | 32 | 48 | 80 | computed |
+| pseudo-output commitments | 32 | 48 | 80 | computed |
+| rerandomised input tuples | 96 | 144 | 240 | computed |
+| spend-authorisation proofs | 384 | 576 | 960 | computed |
+| output headers | 4 | 4 | 4 | estimated |
+| one-time keys | 64 | 96 | 160 | computed |
+| amount commitments | 64 | 96 | 160 | computed |
+| view tags | 6 | 6 | 6 | computed |
+| encrypted anchors or address tags | 32 | 32 | 32 | computed |
+| encrypted amounts | 16 | 16 | 16 | computed |
+| framing | 11 | 11 | 11 | estimated |
+| reference block and layer count | 5 | 5 | 5 | estimated |
+| key-exchange key | 33 | 49 | 49 | estimated |
+| encrypted payment id | 11 | 0 | 0 | computed |
+| range proof | 642 | 962 | 1604 | computed |
+| membership proof | 6848 | 13344 | 20192 | measured (256), measured on our port (383) |
+| whole transaction | 8283 | 15440 | 23602 | computed from the rows above |
+
+Both legs against 383 only: 1.53 times the bytes. Against 256 only: 2.85 times. (computed)
+
+| time | 256 only | 383 only | both | label |
+|---|---|---|---|---|
+| verify one transaction alone, ms | 26.5 |  |  | measured; noisy: max above 1.5 x median for the range proof |
+| verify one transaction alone, ms: 383-bit leg scaled |  | 72.2 to 78.6 | 98.7 to 105.1 | scaled from the 256-bit figure by arithmetic ratios measured on another library; what tuned code might do; noisy: max above 1.5 x median for the range proof |
+| verify one transaction alone, ms: 383-bit membership proof on our port |  | 114.9 to 115.7 | 141.4 to 142.2 | measured on our unoptimised port (membership proof) + scaled (the two smaller proofs); an upper bound; noisy: max above 1.5 x median for the range proof |
+| verify batched (64 at once), ms per transaction | 9.9 |  |  | measured |
+| verify batched (64 at once), ms per transaction: 383-bit leg scaled |  | 26.8 to 29.2 | 36.7 to 39.1 | scaled from the 256-bit figure by arithmetic ratios measured on another library; what tuned code might do |
+| verify batched (64 at once), ms per transaction: 383-bit membership proof on our port |  | 44.5 to 45.0 | 54.4 to 54.9 | measured on our unoptimised port (membership proof) + scaled (the two smaller proofs); an upper bound |
+| prove, s (blinds prepared in advance) | 0.7 |  |  | measured; noisy: max above 1.5 x median for the range proof |
+| prove, s (blinds prepared in advance): 383-bit leg scaled |  | 2.0 to 4.4 | 2.7 to 5.1 | scaled from the 256-bit figure by arithmetic ratios measured on another library; what tuned code might do; noisy: max above 1.5 x median for the range proof |
+| prove, s (blinds prepared in advance): 383-bit membership proof on our port |  | 3.4 to 3.4 | 4.1 to 4.1 | measured on our unoptimised port (membership proof) + scaled (the two smaller proofs); an upper bound; noisy: max above 1.5 x median for the range proof |
+| prepare blinds, s | 3.8 |  |  | measured |
+| prepare blinds, s: 383-bit leg scaled |  | 11.0 to 24.3 | 14.9 to 28.2 | scaled; a wide range, see the note |
+| prepare blinds, s: on our port |  | 16.7 | 20.5 | measured on our unoptimised port; an upper bound |
+
+### 2 inputs, 2 outputs, 8 tree layers
+
+| bytes | 256 only | 383 only | both | label |
+|---|---|---|---|---|
+| input headers | 6 | 6 | 6 | estimated |
+| key images | 64 | 96 | 160 | computed |
+| pseudo-output commitments | 64 | 96 | 160 | computed |
+| rerandomised input tuples | 192 | 288 | 480 | computed |
+| spend-authorisation proofs | 768 | 1152 | 1920 | computed |
+| output headers | 4 | 4 | 4 | estimated |
+| one-time keys | 64 | 96 | 160 | computed |
+| amount commitments | 64 | 96 | 160 | computed |
+| view tags | 6 | 6 | 6 | computed |
+| encrypted anchors or address tags | 32 | 32 | 32 | computed |
+| encrypted amounts | 16 | 16 | 16 | computed |
+| framing | 11 | 11 | 11 | estimated |
+| reference block and layer count | 5 | 5 | 5 | estimated |
+| key-exchange key | 33 | 49 | 49 | estimated |
+| encrypted payment id | 11 | 0 | 0 | computed |
+| range proof | 642 | 962 | 1604 | computed |
+| membership proof | 7872 | 14880 | 22752 | measured (256), measured on our port (383) |
+| whole transaction | 9854 | 17795 | 27525 | computed from the rows above |
+
+Both legs against 383 only: 1.55 times the bytes. Against 256 only: 2.79 times. (computed)
+
+| time | 256 only | 383 only | both | label |
+|---|---|---|---|---|
+| verify one transaction alone, ms | 41.0 |  |  | measured; noisy: max above 1.5 x median for the range proof |
+| verify one transaction alone, ms: 383-bit leg scaled |  | 109.2 to 119.0 | 150.2 to 160.0 | scaled from the 256-bit figure by arithmetic ratios measured on another library; what tuned code might do; noisy: max above 1.5 x median for the range proof |
+| verify one transaction alone, ms: 383-bit membership proof on our port |  | 171.6 to 172.5 | 212.6 to 213.5 | measured on our unoptimised port (membership proof) + scaled (the two smaller proofs); an upper bound; noisy: max above 1.5 x median for the range proof |
+| verify batched (64 at once), ms per transaction | 14.0 |  |  | measured |
+| verify batched (64 at once), ms per transaction: 383-bit leg scaled |  | 37.2 to 40.5 | 51.2 to 54.5 | scaled from the 256-bit figure by arithmetic ratios measured on another library; what tuned code might do |
+| verify batched (64 at once), ms per transaction: 383-bit membership proof on our port |  | 60.1 to 60.7 | 74.1 to 74.7 | measured on our unoptimised port (membership proof) + scaled (the two smaller proofs); an upper bound |
+| prove, s (blinds prepared in advance) | 1.8 |  |  | measured; noisy: max above 1.5 x median for the range proof |
+| prove, s (blinds prepared in advance): 383-bit leg scaled |  | 5.1 to 11.2 | 6.9 to 13.0 | scaled from the 256-bit figure by arithmetic ratios measured on another library; what tuned code might do; noisy: max above 1.5 x median for the range proof |
+| prove, s (blinds prepared in advance): 383-bit membership proof on our port |  | 8.3 to 8.3 | 10.1 to 10.1 | measured on our unoptimised port (membership proof) + scaled (the two smaller proofs); an upper bound; noisy: max above 1.5 x median for the range proof |
+| prepare blinds, s | 7.7 |  |  | measured |
+| prepare blinds, s: 383-bit leg scaled |  | 22.1 to 48.7 | 29.8 to 56.4 | scaled; a wide range, see the note |
+| prepare blinds, s: on our port |  | 33.4 | 41.1 | measured on our unoptimised port; an upper bound |
+
+### 4 inputs, 2 outputs, 8 tree layers
+
+| bytes | 256 only | 383 only | both | label |
+|---|---|---|---|---|
+| input headers | 12 | 12 | 12 | estimated |
+| key images | 128 | 192 | 320 | computed |
+| pseudo-output commitments | 128 | 192 | 320 | computed |
+| rerandomised input tuples | 384 | 576 | 960 | computed |
+| spend-authorisation proofs | 1536 | 2304 | 3840 | computed |
+| output headers | 4 | 4 | 4 | estimated |
+| one-time keys | 64 | 96 | 160 | computed |
+| amount commitments | 64 | 96 | 160 | computed |
+| view tags | 6 | 6 | 6 | computed |
+| encrypted anchors or address tags | 32 | 32 | 32 | computed |
+| encrypted amounts | 16 | 16 | 16 | computed |
+| framing | 11 | 11 | 11 | estimated |
+| reference block and layer count | 5 | 5 | 5 | estimated |
+| key-exchange key | 33 | 49 | 49 | estimated |
+| encrypted payment id | 11 | 0 | 0 | computed |
+| range proof | 642 | 962 | 1604 | computed |
+| membership proof | 9792 | 17760 | 27552 | measured (256), measured on our port (383) |
+| whole transaction | 12868 | 22313 | 35051 | computed from the rows above |
+
+Both legs against 383 only: 1.57 times the bytes. Against 256 only: 2.72 times. (computed)
+
+| time | 256 only | 383 only | both | label |
+|---|---|---|---|---|
+| verify one transaction alone, ms | 68.8 |  |  | measured; noisy: max above 1.5 x median for the range proof |
+| verify one transaction alone, ms: 383-bit leg scaled |  | 180.6 to 196.7 | 249.3 to 265.4 | scaled from the 256-bit figure by arithmetic ratios measured on another library; what tuned code might do; noisy: max above 1.5 x median for the range proof |
+| verify one transaction alone, ms: 383-bit membership proof on our port |  | 283.9 to 285.1 | 352.7 to 353.9 | measured on our unoptimised port (membership proof) + scaled (the two smaller proofs); an upper bound; noisy: max above 1.5 x median for the range proof |
+| verify batched (64 at once), ms per transaction | 22.5 |  |  | measured |
+| verify batched (64 at once), ms per transaction: 383-bit leg scaled |  | 59.0 to 64.3 | 81.5 to 86.8 | scaled from the 256-bit figure by arithmetic ratios measured on another library; what tuned code might do |
+| verify batched (64 at once), ms per transaction: 383-bit membership proof on our port |  | 91.6 to 92.3 | 114.1 to 114.8 | measured on our unoptimised port (membership proof) + scaled (the two smaller proofs); an upper bound |
+| prove, s (blinds prepared in advance) | 3.7 |  |  | measured; noisy: max above 1.5 x median for the range proof |
+| prove, s (blinds prepared in advance): 383-bit leg scaled |  | 10.6 to 23.3 | 14.2 to 26.9 | scaled from the 256-bit figure by arithmetic ratios measured on another library; what tuned code might do; noisy: max above 1.5 x median for the range proof |
+| prove, s (blinds prepared in advance): 383-bit membership proof on our port |  | 17.8 to 17.8 | 21.5 to 21.5 | measured on our unoptimised port (membership proof) + scaled (the two smaller proofs); an upper bound; noisy: max above 1.5 x median for the range proof |
+| prepare blinds, s | 15.4 |  |  | measured |
+| prepare blinds, s: 383-bit leg scaled |  | 44.1 to 97.4 | 59.5 to 112.8 | scaled; a wide range, see the note |
+| prepare blinds, s: on our port |  | 66.8 | 82.2 | measured on our unoptimised port; an upper bound |
+
+### 8 inputs, 2 outputs, 8 tree layers
+
+| bytes | 256 only | 383 only | both | label |
+|---|---|---|---|---|
+| input headers | 24 | 24 | 24 | estimated |
+| key images | 256 | 384 | 640 | computed |
+| pseudo-output commitments | 256 | 384 | 640 | computed |
+| rerandomised input tuples | 768 | 1152 | 1920 | computed |
+| spend-authorisation proofs | 3072 | 4608 | 7680 | computed |
+| output headers | 4 | 4 | 4 | estimated |
+| one-time keys | 64 | 96 | 160 | computed |
+| amount commitments | 64 | 96 | 160 | computed |
+| view tags | 6 | 6 | 6 | computed |
+| encrypted anchors or address tags | 32 | 32 | 32 | computed |
+| encrypted amounts | 16 | 16 | 16 | computed |
+| framing | 11 | 11 | 11 | estimated |
+| reference block and layer count | 5 | 5 | 5 | estimated |
+| key-exchange key | 33 | 49 | 49 | estimated |
+| encrypted payment id | 11 | 0 | 0 | computed |
+| range proof | 642 | 962 | 1604 | computed |
+| membership proof | 13504 | 23328 | 36832 | measured (256), measured on our port (383) |
+| whole transaction | 18768 | 31157 | 49783 | computed from the rows above |
+
+Both legs against 383 only: 1.60 times the bytes. Against 256 only: 2.65 times. (computed)
+
+| time | 256 only | 383 only | both | label |
+|---|---|---|---|---|
+| verify one transaction alone, ms | 125.6 |  |  | measured; noisy: max above 1.5 x median for the range proof |
+| verify one transaction alone, ms: 383-bit leg scaled |  | 327.0 to 356.2 | 452.6 to 481.7 | scaled from the 256-bit figure by arithmetic ratios measured on another library; what tuned code might do; noisy: max above 1.5 x median for the range proof |
+| verify one transaction alone, ms: 383-bit membership proof on our port |  | 511.5 to 513.0 | 637.1 to 638.6 | measured on our unoptimised port (membership proof) + scaled (the two smaller proofs); an upper bound; noisy: max above 1.5 x median for the range proof |
+| verify batched (64 at once), ms per transaction | 40.7 |  |  | measured |
+| verify batched (64 at once), ms per transaction: 383-bit leg scaled |  | 105.9 to 115.4 | 146.6 to 156.1 | scaled from the 256-bit figure by arithmetic ratios measured on another library; what tuned code might do |
+| verify batched (64 at once), ms per transaction: 383-bit membership proof on our port |  | 158.4 to 159.5 | 199.1 to 200.2 | measured on our unoptimised port (membership proof) + scaled (the two smaller proofs); an upper bound |
+| prove, s (blinds prepared in advance) | 7.1 |  |  | measured; noisy: max above 1.5 x median for the range proof |
+| prove, s (blinds prepared in advance): 383-bit leg scaled |  | 20.3 to 44.7 | 27.4 to 51.8 | scaled from the 256-bit figure by arithmetic ratios measured on another library; what tuned code might do; noisy: max above 1.5 x median for the range proof |
+| prove, s (blinds prepared in advance): 383-bit membership proof on our port |  | 33.9 to 34.0 | 41.0 to 41.0 | measured on our unoptimised port (membership proof) + scaled (the two smaller proofs); an upper bound; noisy: max above 1.5 x median for the range proof |
+| prepare blinds, s | 30.8 |  |  | measured |
+| prepare blinds, s: 383-bit leg scaled |  | 88.4 to 195.0 | 119.2 to 225.9 | scaled; a wide range, see the note |
+| prepare blinds, s: on our port |  | 133.6 | 164.5 | measured on our unoptimised port; an upper bound |
+
+# exit 0

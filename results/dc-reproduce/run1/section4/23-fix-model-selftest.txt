@@ -1,0 +1,4 @@
+cwd: <workdir>
+$ python3 -I "$STUDY/tools/model.py" --selftest
+selftest ok
+# exit 0

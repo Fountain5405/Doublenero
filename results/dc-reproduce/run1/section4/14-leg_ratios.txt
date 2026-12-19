@@ -1,0 +1,4 @@
+cwd: <workdir>/.
+$ python3 -I tools/leg_ratios.py A-stressnet-study/dc-lines.txt 383-A-stressnet/dc-lines.txt
+python3: can't open file '<workdir>/tools/leg_ratios.py': [Errno 2] No such file or directory
+# exit 2

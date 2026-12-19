@@ -1,0 +1,4 @@
+cwd: <workdir>/A-stressnet-study
+$ python3 -I "$STUDY/tools/model.py" --check dc-lines.txt
+check ok
+# exit 0

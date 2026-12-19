@@ -1,0 +1,4 @@
+cwd: <workdir>
+$ python3 -I "$STUDY/tools/cell_table.py" --selftest
+selftest ok
+# exit 0

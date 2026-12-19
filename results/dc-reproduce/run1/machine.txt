@@ -1,0 +1,48 @@
+when: before 2026-12-19T14:58:49Z
+CPU(s):                                  12
+Model name:                              AMD Ryzen 5 5600G with Radeon Graphics
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+Socket(s):                               1
+CPU(s) scaling MHz:                      73%
+CPU max MHz:                             4464.0000
+CPU min MHz:                             400.0000
+MemTotal:       15643516 kB
+SwapTotal:       4194300 kB
+governor: performance
+boost: n/a
+cur MHz (cpu0..): 3561 3551 3549 3553 4084 3552 4441 3613 3792 400 4325 400 
+load: 0.01 0.01 0.00
+kernel: 6.8.0-155-generic
+when: after-c 2026-12-19T15:27:13Z
+CPU(s):                                  12
+Model name:                              AMD Ryzen 5 5600G with Radeon Graphics
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+Socket(s):                               1
+CPU(s) scaling MHz:                      55%
+CPU max MHz:                             4464.0000
+CPU min MHz:                             400.0000
+MemTotal:       15643516 kB
+SwapTotal:       4194300 kB
+governor: performance
+boost: n/a
+cur MHz (cpu0..): 3551 4442 400 3550 4441 3568 400 4441 3553 400 4325 400 
+load: 1.05 1.16 1.09
+kernel: 6.8.0-155-generic
+when: after-bench 2026-12-19T15:30:09Z
+CPU(s):                                  12
+Model name:                              AMD Ryzen 5 5600G with Radeon Graphics
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+Socket(s):                               1
+CPU(s) scaling MHz:                      61%
+CPU max MHz:                             4464.0000
+CPU min MHz:                             400.0000
+MemTotal:       15643516 kB
+SwapTotal:       4194300 kB
+governor: performance
+boost: n/a
+cur MHz (cpu0..): 4298 3712 400 3558 3601 4441 400 3546 4437 400 3671 400 
+load: 1.00 1.08 1.07
+kernel: 6.8.0-155-generic

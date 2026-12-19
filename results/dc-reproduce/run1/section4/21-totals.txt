@@ -1,0 +1,8 @@
+cwd: <workdir>/study/doublenero
+$ python3 -I tools/totals.py --dc256 A-stressnet-study/dc-lines.txt --dc383 383-A-stressnet/dc-lines.txt
+Traceback (most recent call last):
+  File "<workdir>/study/doublenero/tools/totals.py", line 281, in <module>
+    a = parse_dc(open(arg("--dc256")).read().splitlines()) if arg("--dc256") else None
+                 ^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'A-stressnet-study/dc-lines.txt'
+# exit 1

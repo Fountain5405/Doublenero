@@ -1,0 +1,14 @@
+$ git clone upstream curves && cd curves
+# exit 0
+$ git checkout 676a83a1cdcc574241025cca099c560e2899b498
+# exit 0
+$ git apply "$STUDY/results/dc383-curves/helioselene383.patch"
+# exit 0
+$ export RUSTUP_TOOLCHAIN=1.99.1
+# exit 0
+$ cargo test --release -p helioselene383 2>&1 | tee pass.log
+# exit 0
+$ cargo bench --locked -p helioselene --bench helioselene
+# exit 0
+$ cargo bench --locked -p helioselene383 --bench helioselene383
+# exit 0

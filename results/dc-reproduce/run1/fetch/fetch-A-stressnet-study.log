@@ -1,0 +1,9 @@
+    Updating git repository `https://github.com/kayabaNerve/crypto-bigint`
+ Downloading crates ...
+  Downloaded multiexp v0.5.2
+  Downloaded generic-array v0.14.9
+  Downloaded generic-array v1.4.5
+  Downloaded proc-macro2 v1.0.107
+  Downloaded zerocopy-derive v0.8.57
+  Downloaded syn v2.0.119
+  Downloaded zerocopy v0.8.57

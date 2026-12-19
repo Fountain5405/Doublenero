@@ -1,0 +1,29 @@
+Cloning into 'A-stressnet-study'...
+done.
+Note: switching to '676a83a1cdcc574241025cca099c560e2899b498'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 676a83a Box heavy types to reduce heavy stack usage (#208)
+patching file crypto/fcmps/src/dc_measure.rs
+patching file crypto/fcmps/src/lib.rs
+patching file crypto/fcmps/src/tests.rs
+patching file monero-oxide/ringct/bulletproofs/src/tests/dc_measure.rs
+patching file monero-oxide/ringct/bulletproofs/src/tests/mod.rs
+patching file monero-oxide/ringct/fcmp++/src/tests/dc_measure.rs
+patching file monero-oxide/ringct/fcmp++/src/tests/mod.rs
+patching file Cargo.lock
+patching file Cargo.toml

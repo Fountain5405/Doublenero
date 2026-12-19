@@ -1,0 +1,4 @@
+cwd: <workdir>/383-A-stressnet
+$ python3 -I tools/model.py --check dc-lines.txt
+python3: can't open file '<workdir>/383-A-stressnet/tools/model.py': [Errno 2] No such file or directory
+# exit 2

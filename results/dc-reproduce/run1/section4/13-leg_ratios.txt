@@ -1,0 +1,13 @@
+cwd: <workdir>/study/doublenero
+$ python3 -I tools/leg_ratios.py A-stressnet-study/dc-lines.txt 383-A-stressnet/dc-lines.txt
+Traceback (most recent call last):
+  File "<workdir>/study/doublenero/tools/leg_ratios.py", line 72, in <module>
+    main(sys.argv)
+  File "<workdir>/study/doublenero/tools/leg_ratios.py", line 43, in main
+    p256, v256, ph256 = load(argv[1])
+                        ^^^^^^^^^^^^^
+  File "<workdir>/study/doublenero/tools/leg_ratios.py", line 22, in load
+    with open(path) as f:
+         ^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'A-stressnet-study/dc-lines.txt'
+# exit 1

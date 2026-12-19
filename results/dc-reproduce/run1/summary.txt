@@ -1,0 +1,4 @@
+recipe a tests exit 0
+recipe b exit 0
+recipe c exit 0
+recipe a bench exit 0

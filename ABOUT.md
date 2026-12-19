@@ -23,7 +23,7 @@ Status: the draft note was finished on 2026-12-19, a day after the study started
 
 ## Where the code is
 
-**To rerun the measurements, follow `REPRODUCE.md`.** It gives the steps from a fresh clone of upstream: which commit, which patches in which order, the commands, and which result file to compare with.
+**To rerun the measurements, follow `REPRODUCE.md`.** The lab followed it from a fresh clone on 2026-12-19 (`results/dc-reproduce/`). It gives the steps from a fresh clone of upstream: which commit, which patches in which order, the commands, and which result file to compare with.
 
 **To read the 383-bit curve code, open `code/helioselene383/`.** It is a readable copy of the files the curve patch adds; `code/README.md` says how to check that the copy equals the patch.
 

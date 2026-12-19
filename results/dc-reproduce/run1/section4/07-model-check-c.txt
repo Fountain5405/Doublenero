@@ -1,0 +1,8 @@
+cwd: <workdir>/study/doublenero
+$ python3 -I tools/model.py --check dc-lines.txt
+Traceback (most recent call last):
+  File "<workdir>/study/doublenero/tools/model.py", line 222, in <module>
+    problems = check_lines(open(sys.argv[2]).read().splitlines(), rows)
+                           ^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'dc-lines.txt'
+# exit 1
