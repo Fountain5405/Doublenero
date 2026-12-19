@@ -21,6 +21,23 @@ Status: the draft note was finished on 2026-12-19, a day after the study started
 | `lab/` | The specifications and requests sent to the lab for the three jobs, with the tests and test vectors written before the code existed. |
 | `tools/` | Small Python scripts (standard library only): curve constants and test vectors, the proof-size model, the totals tables, a checker for the note, a leak scan. Each has `--selftest`. |
 
+## Where the code is
+
+There is no source tree to build here. Everything that was compiled and timed is a set of **patches against upstream `monero-oxide`** (branch `fcmp++`), pinned to a commit, plus the scripts that ran them. Upstream's own source, the downloaded dependencies and the built programs are not in this repository.
+
+| What | Where |
+|---|---|
+| The 383-bit curve crate (two fields, two curves) | `results/dc383-curves/helioselene383.patch`; its tests and test vectors, written before the crate, are in `lab/dc383-curves/tests/` and `lab/dc383-curves/vectors/`; its bench is in `results/dc383-curves/bench/` |
+| The port of upstream's membership proof onto those curves | `results/dc383-fcmp/build/port.patch` |
+| The measuring harness (sizes, times, tamper cases), 256-bit | `results/dc256-recheck/kit/dc-measure.patch`, with `harness-A.patch` and `harness-C.patch` for the two upstream revisions |
+| The same harness on the 383-bit port | `results/dc383-fcmp/build/dc383-measure.patch` and `results/dc383-fcmp/run3-kit/cell383.patch` |
+| The build settings of the stressnet's wallet release | `stressnet-A.patch` and `stressnet-C.patch` in `results/dc256-recheck/kit/`; `stressnet-383.patch` in `results/dc383-fcmp/run3-kit/` |
+| The checks that found the slow library version | `diag.patch` and `mx052-A.patch` in `results/dc256-recheck/kit/` |
+| The scripts that applied the patches, built and ran | `run-dc.sh` and `run-recheck.sh` in `results/dc256-recheck/kit/`; `run-dc383.sh` and `run-run3.sh` in `results/dc383-fcmp/run3-kit/` |
+| The scripts that compute the tables in the note | `tools/` (Python, standard library only) |
+
+`results/README.md` lists each patch with its hash and the upstream commit it applies to. The raw output of every run sits beside the patches, under `run1/`, `run3/` and so on.
+
 ## How the work is tracked
 
 - **Git.** The public repository starts from a single commit. The working history, one commit per step, stays private: early commit messages and an internal handoff note name lab machines.
@@ -41,7 +58,7 @@ Status: the draft note was finished on 2026-12-19, a day after the study started
 
 ## Licence, and other people's code
 
-- Our own files (the note, the scripts, the requests to the lab, the result write-ups) are under the MIT licence in `LICENSE`. Lines of upstream code inside the patches stay under upstream's licence.
+- Our own files (the note, the scripts, the requests to the lab, the result write-ups) are under the BSD-3-Clause licence, as Monero itself uses; see `LICENSE`. Lines of upstream code inside the patches stay under upstream's licence.
 - The `.patch` files under `results/` are changes to `monero-oxide` (branch `fcmp++`). They contain lines of upstream's code as context.
 - The 383-bit curve crate in `results/dc383-curves/helioselene383.patch` is our adaptation of upstream's `helioselene` crate, which declares the MIT licence (copyright Luke Parker; the licence text is inside the patch). The patch keeps upstream's author line because most of the code is theirs. The changes, and any mistakes in them, are ours. Upstream's developers have not seen or endorsed it.
 - The crate exists to measure cost. It is unoptimised and unreviewed, and must not be used for anything else.
