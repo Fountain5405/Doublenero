@@ -8,11 +8,13 @@ This page is the note. `REPRODUCE.md` gives the steps to rerun the measurements,
 
 ## 1. The question
 
-Monero plans to move FCMP++ from its 256-bit curves to tevador's 383-bit curves. Some people are uneasy about trusting curves that are a few weeks old, and code that is younger still.
+Monero plans to move FCMP++ from its 256-bit curves to a 383-bit curve cycle, Helios-383 and Selene-383. The move needs new code: arithmetic for a new field, proofs re-sized for longer scalars, and a new address scheme. As far as we know, none of that code had been audited or run on a test network when this note was written.
 
-One answer to that unease: for a time, every transaction carries **two** FCMP++ proofs, one on the 256-bit curves (Ed25519, Helios, Selene) and one on the 383-bit curves (Helios-383, Selene-383), and both must pass. Each output exists on both curve families. When confidence allows, a fork drops one leg.
+One way to hedge against a flaw in that new code: for a time, every transaction carries **two** FCMP++ proofs, one on the 256-bit curves (Ed25519, Helios, Selene) and one on the 383-bit curves (Helios-383, Selene-383), and both must pass. Each output exists on both curve families. When confidence allows, a fork drops one leg.
 
 This note does not argue that Monero should do this. It answers one question: **what would it cost?**
+
+**Corrected on 2026-12-19.** The first published version opened by saying that some people are uneasy about trusting "curves that are a few weeks old". Readers in a Monero developers' channel pointed out that the age of a curve is the wrong thing to worry about, and they are right. Section 5 now says what a second leg cannot hedge: the curves themselves, and the way they were chosen. It also says what two legs give up. The cost figures are unchanged.
 
 ## 2. The short answer
 
@@ -144,15 +146,18 @@ The slow-build runs are kept in `results/dc256-measure/` and in `results/dc383-f
 
 With two independent legs, and wallets that accept an output only if both of its commitments hold the same amount:
 
-- A flaw in the 383-bit curves, or in the code that implements them, **does not let anyone forge coins or steal them**, as long as the 256-bit leg holds. The reverse is true as well. (argued; unreviewed)
+- A flaw in the 383-bit code, or in anything else that only the 383-bit leg depends on, **does not let anyone forge coins or steal them**, as long as the 256-bit leg holds. The reverse is true as well. (argued; unreviewed)
 - It **does** let an attacker freeze other people's outputs until the broken leg is dropped by a fork, at the cost of fees, unless the two legs are linked (section 6). (argued)
 
 What the design does not do:
 
+- It does not hedge the **curves themselves**. Well-chosen curves of this kind are attacked by the same general methods whatever their size or age, and no attack is known that singles one of them out. A new curve is not a weaker curve. (relayed from developers)
+- It does not hedge **the way the curves were chosen**. The 383-bit cycle was found on 2026-12-06 with the search conditions used for Helios and Selene; what changed was the field, the size bound and the twist-security floor, 150 bits where the 255-bit pair has 100 (read in tevador's posts: `monero-project/research-lab` issue 170 and the text "New elliptic curves for Monero"). A weakness in that method would be in both legs.
 - It does not help against a **quantum computer**, which breaks both legs.
 - It does not help against a flaw in the **proof system that both legs share**, or in code both legs share. Both legs are the same FCMP++ construction and, in practice, the same libraries.
 - Privacy is that of the **weaker leg**. A leak on one leg is a leak.
 - It adds **consensus code**, and that carries its own risk: two verification paths and a new rule tying them together.
+- It **gives up a simplification**. At 256 bits a wallet's keys live on Ed25519, which is outside the curve cycle and has a cofactor to handle, so the proof has an extra step between Ed25519 and the cycle. At 383 bits the keys live on Helios-383, a curve of the cycle itself, and that step is gone (relayed from developers; our port likewise puts outputs on Helios-383). Two legs keep the extra step for as long as the 256-bit leg lives.
 - It needs both legs finished for the **same fork**. It does not make the migration earlier or cheaper. It trades cost for a second lock.
 - It does not replace the planned turnstile. Old coins still enter with public amounts.
 
